@@ -6,6 +6,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class MovementTest {
     private World world;
@@ -101,5 +102,12 @@ class MovementTest {
 
         // assert
         assertThat(player.facingDirection()).isEqualTo(Direction.RIGHT);
+    }
+
+    @Test
+    void movingAPlayerThatIsNotInTheWorldThrowsPlayerNotFoundException() {
+        // act&assert
+        assertThatThrownBy(() -> world.move(player, Direction.RIGHT))
+            .isInstanceOf(PlayerNotFoundException.class);
     }
 }

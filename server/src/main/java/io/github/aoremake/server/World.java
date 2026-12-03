@@ -12,16 +12,23 @@ public class World {
     }
 
     public void addPlayer(Player player, Position position) {
+        if (!isFree(position)) {
+            throw new InvalidPositionException("posición ocupada o bloqueada");
+        }
         player.placeAt(position);
         players.add(player);
     }
 
     public void move(Player player, Direction direction) {
+        if (!players.contains(player)) {
+            throw new PlayerNotFoundException("el jugador no se encuentra en el mundo");
+        }
+
+        player.face(direction);
         Position destination = player.position().adjacent(direction);
-        if (!isOccupied(destination) && map.isWalkable(destination)) {
+        if (isFree(destination)) {
             player.placeAt(destination);
         }
-        player.face(direction);
     }
 
     // private methods
@@ -32,5 +39,9 @@ public class World {
             }
         }
         return false;
+    }
+
+    private boolean isFree(Position position) {
+        return !isOccupied(position) && map.isWalkable(position);
     }
 }
