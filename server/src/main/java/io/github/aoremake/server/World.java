@@ -12,8 +12,11 @@ public class World {
     }
 
     public void addPlayer(Player player, Position position) {
+        if (players.contains(player)) {
+            throw new PlayerAlreadyInWorldException("El jugador ya está conectado");
+        }
         if (!isFree(position)) {
-            throw new InvalidPositionException("posición ocupada o bloqueada");
+            throw new InvalidPositionException("Posición ocupada o bloqueada: " + position);
         }
         player.placeAt(position);
         players.add(player);
@@ -21,7 +24,7 @@ public class World {
 
     public void move(Player player, Direction direction) {
         if (!players.contains(player)) {
-            throw new PlayerNotFoundException("el jugador no se encuentra en el mundo");
+            throw new PlayerNotFoundException("El jugador no se encuentra en el mundo");
         }
 
         player.face(direction);

@@ -5,7 +5,7 @@ public class GameMap {
 
     public GameMap(int width, int height) {
         if (width <= 0 || height <= 0) {
-            throw new InvalidMapException("mapa inválido");
+            throw new InvalidMapException("Mapa inválido");
         }
         blocked = new boolean[height][width];
     }

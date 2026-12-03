@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-class SpawnTest {
+class AddPlayerTest {
     private World world;
     private GameMap map;
     private Player player;
@@ -26,5 +26,26 @@ class SpawnTest {
         // act&assert
         assertThatThrownBy(() -> world.addPlayer(player, blockedTile))
             .isInstanceOf(InvalidPositionException.class);
+    }
+
+    @Test
+    void addingAPlayerOnAnOccupiedTileThrowsInvalidPositionException() {
+        // arrange
+        Position occupiedTile = new Position(3, 3);
+        world.addPlayer(new Player(), occupiedTile);
+
+        // act&assert
+        assertThatThrownBy(() -> world.addPlayer(player, occupiedTile))
+            .isInstanceOf(InvalidPositionException.class);
+    }
+
+    @Test
+    void addingTheSamePlayerTwiceThrowsPlayerAlreadyInWorldException() {
+        // arrange
+        world.addPlayer(player, new Position(0, 0));
+
+        // act&assert
+        assertThatThrownBy(() -> world.addPlayer(player, new Position(0, 0)))
+            .isInstanceOf(PlayerAlreadyInWorldException.class);
     }
 }
