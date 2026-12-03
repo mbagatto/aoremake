@@ -13,7 +13,7 @@ public class World {
 
     public void addPlayer(Player player, Position position) {
         player.placeAt(position);
-        this.players.add(player);
+        players.add(player);
     }
 
     public void move(Player player, Direction direction) {
@@ -21,6 +21,7 @@ public class World {
         if (!isOccupied(destination) && map.isWalkable(destination)) {
             player.placeAt(destination);
         }
+        player.face(direction);
     }
 
     // private methods

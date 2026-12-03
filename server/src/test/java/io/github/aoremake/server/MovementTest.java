@@ -67,7 +67,6 @@ class MovementTest {
     @Test
     void movingOntoAnOccupiedTileDoesNotChangePosition() {
         // arrange
-        Player player = new Player();
         Position start = new Position(0, 0);
         world.addPlayer(player, start);
         world.addPlayer(new Player(), new Position(1, 0));
@@ -77,5 +76,30 @@ class MovementTest {
 
         // assert
         assertThat(player.position()).isEqualTo(start);
+    }
+
+    @Test
+    void facingChangesWhenMovementSucceeds() {
+        // arrange
+        world.addPlayer(player, new Position(0, 0));
+
+        // act
+        world.move(player, Direction.RIGHT);
+
+        // assert
+        assertThat(player.facingDirection()).isEqualTo(Direction.RIGHT);
+    }
+
+    @Test
+    void facingChangesEvenWhenMovementIsBlocked() {
+        // arrange
+        world.addPlayer(player, new Position(0, 0));
+        map.block(new Position(1, 0));
+
+        // act
+        world.move(player, Direction.RIGHT);
+
+        // assert
+        assertThat(player.facingDirection()).isEqualTo(Direction.RIGHT);
     }
 }
