@@ -1,5 +1,6 @@
 package io.github.aoremake.server;
 
+import io.github.aoremake.shared.Direction;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

@@ -1,5 +1,7 @@
 package io.github.aoremake.server;
 
+import io.github.aoremake.shared.Direction;
+
 import java.util.ArrayList;
 import java.util.List;
 

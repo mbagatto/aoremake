@@ -1,5 +1,7 @@
 package io.github.aoremake.server;
 
+import io.github.aoremake.shared.Direction;
+
 public class Player {
     private Position position;
     private Direction facing = Direction.DOWN;

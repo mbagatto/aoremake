@@ -1,5 +1,7 @@
 package io.github.aoremake.server;
 
+import io.github.aoremake.shared.Direction;
+
 public record Position(int x, int y) {
 
     public Position adjacent(Direction direction) {
