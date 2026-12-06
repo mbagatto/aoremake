@@ -5,5 +5,5 @@ import java.io.IOException;
 
 public interface Message {
     int opcode();
-    void writeTo(DataOutputStream stream) throws IOException;
+    void writeTo(DataOutputStream out) throws IOException;
 }

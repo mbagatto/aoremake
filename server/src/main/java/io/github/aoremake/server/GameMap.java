@@ -1,5 +1,7 @@
 package io.github.aoremake.server;
 
+import io.github.aoremake.shared.Position;
+
 public class GameMap {
     private final boolean[][] blocked;
 
