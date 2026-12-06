@@ -1,4 +1,6 @@
-package io.github.aoremake.shared;
+package io.github.aoremake.shared.protocol;
+
+import io.github.aoremake.shared.model.Position;
 
 import java.io.DataInputStream;
 import java.io.DataOutputStream;

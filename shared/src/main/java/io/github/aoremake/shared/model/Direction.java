@@ -1,4 +1,4 @@
-package io.github.aoremake.shared;
+package io.github.aoremake.shared.model;
 
 public enum Direction {
     UP(1), DOWN(2), LEFT(3), RIGHT(4);

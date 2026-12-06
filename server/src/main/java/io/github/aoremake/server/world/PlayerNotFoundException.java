@@ -1,4 +1,4 @@
-package io.github.aoremake.server;
+package io.github.aoremake.server.world;
 
 public class PlayerNotFoundException extends GameException {
     public PlayerNotFoundException(String message) {

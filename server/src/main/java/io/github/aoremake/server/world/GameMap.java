@@ -1,6 +1,7 @@
-package io.github.aoremake.server;
+package io.github.aoremake.server.world;
 
-import io.github.aoremake.shared.Position;
+import io.github.aoremake.server.map.InvalidMapException;
+import io.github.aoremake.shared.model.Position;
 
 public class GameMap {
     private final boolean[][] blocked;

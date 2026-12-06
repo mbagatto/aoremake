@@ -1,4 +1,4 @@
-package io.github.aoremake.shared;
+package io.github.aoremake.shared.protocol;
 
 public final class Opcodes {
     public static final int MOVE = 0x01;

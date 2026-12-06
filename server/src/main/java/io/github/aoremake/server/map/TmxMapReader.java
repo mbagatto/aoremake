@@ -1,6 +1,7 @@
-package io.github.aoremake.server;
+package io.github.aoremake.server.map;
 
-import io.github.aoremake.shared.Position;
+import io.github.aoremake.server.world.GameMap;
+import io.github.aoremake.shared.model.Position;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;

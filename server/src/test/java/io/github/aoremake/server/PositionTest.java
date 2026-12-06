@@ -1,7 +1,7 @@
 package io.github.aoremake.server;
 
-import io.github.aoremake.shared.Direction;
-import io.github.aoremake.shared.Position;
+import io.github.aoremake.shared.model.Direction;
+import io.github.aoremake.shared.model.Position;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 

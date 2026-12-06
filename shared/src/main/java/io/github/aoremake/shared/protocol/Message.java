@@ -1,4 +1,4 @@
-package io.github.aoremake.shared;
+package io.github.aoremake.shared.protocol;
 
 import java.io.DataOutputStream;
 import java.io.IOException;

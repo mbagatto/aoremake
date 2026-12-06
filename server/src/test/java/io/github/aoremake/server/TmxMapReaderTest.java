@@ -1,6 +1,9 @@
 package io.github.aoremake.server;
 
-import io.github.aoremake.shared.Position;
+import io.github.aoremake.server.map.TmxMapReader;
+import io.github.aoremake.server.world.GameMap;
+import io.github.aoremake.server.map.InvalidMapException;
+import io.github.aoremake.shared.model.Position;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;

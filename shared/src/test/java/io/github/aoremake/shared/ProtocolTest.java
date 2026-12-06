@@ -1,5 +1,8 @@
 package io.github.aoremake.shared;
 
+import io.github.aoremake.shared.model.Direction;
+import io.github.aoremake.shared.model.Position;
+import io.github.aoremake.shared.protocol.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;

@@ -1,4 +1,4 @@
-package io.github.aoremake.server;
+package io.github.aoremake.server.map;
 
 import org.xml.sax.ErrorHandler;
 import org.xml.sax.SAXException;

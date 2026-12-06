@@ -1,7 +1,11 @@
 package io.github.aoremake.server;
 
-import io.github.aoremake.shared.Direction;
-import io.github.aoremake.shared.Position;
+import io.github.aoremake.server.world.GameMap;
+import io.github.aoremake.server.world.Player;
+import io.github.aoremake.server.world.PlayerNotFoundException;
+import io.github.aoremake.server.world.World;
+import io.github.aoremake.shared.model.Direction;
+import io.github.aoremake.shared.model.Position;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
