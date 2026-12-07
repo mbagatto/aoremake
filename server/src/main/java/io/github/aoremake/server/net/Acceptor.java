@@ -1,7 +1,5 @@
 package io.github.aoremake.server.net;
 
-import io.github.aoremake.server.game.GameInput;
-
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;

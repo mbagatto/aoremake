@@ -1,9 +1,5 @@
 package io.github.aoremake.server.net;
 
-import io.github.aoremake.server.game.GameInput;
-import io.github.aoremake.server.game.PlayerCommand;
-import io.github.aoremake.server.game.PlayerConnected;
-import io.github.aoremake.server.game.PlayerDisconnected;
 import io.github.aoremake.shared.protocol.Message;
 import io.github.aoremake.shared.protocol.ProtocolReader;
 import io.github.aoremake.shared.protocol.ProtocolWriter;

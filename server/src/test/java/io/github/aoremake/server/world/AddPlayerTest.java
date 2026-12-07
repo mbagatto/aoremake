@@ -1,6 +1,5 @@
-package io.github.aoremake.server;
+package io.github.aoremake.server.world;
 
-import io.github.aoremake.server.world.*;
 import io.github.aoremake.shared.model.Position;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
