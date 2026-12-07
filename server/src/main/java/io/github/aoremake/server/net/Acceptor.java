@@ -6,17 +6,16 @@ import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketException;
-import java.util.List;
 
 /*
  * Hilo que acepta conexiones nuevas y crea un ClientHandler por cliente.
  */
 public class Acceptor extends Worker {
     private final ServerSocket listener;
-    private final List<ClientHandler> clients;
+    private final ClientsMonitor clients;
     private int nextPlayerId = 1;
 
-    public Acceptor(ServerSocket listener, List<ClientHandler> clients) {
+    public Acceptor(ServerSocket listener, ClientsMonitor clients) {
         this.listener = listener;
         this.clients = clients;
     }
@@ -24,13 +23,13 @@ public class Acceptor extends Worker {
     @Override
     protected void run() {
         try {
-            while (!listener.isClosed()) {
+            while (shouldKeepRunning()) {
                 Socket peer = listener.accept();
                 try {
                     ClientHandler client = new ClientHandler(peer, nextPlayerId++);
+                    client.start();
                     reap();
                     clients.add(client);
-                    client.start();
                 } catch (IOException e) {
                     Sockets.closeQuietly(peer);
                     System.err.println("No se pudo crear el cliente: " + e.getMessage());
@@ -52,21 +51,16 @@ public class Acceptor extends Worker {
     }
 
     private void reap() {
-        clients.removeIf(client -> {
-            boolean dead = !client.isAlive();
-            if (dead) {
-                client.stop(); // sin este paso, el sender no se despierta
-                client.join();
-            }
-            return dead;
-        });
+        for (ClientHandler c : clients.removeDead()) {
+            c.stop();
+            c.join();
+        }
     }
 
     private void clear() {
-        for (ClientHandler client : clients) {
-            client.stop();
-            client.join();
+        for (ClientHandler c : clients.removeAll()) {
+            c.stop();
+            c.join();
         }
-        clients.clear();
     }
 }
