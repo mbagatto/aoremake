@@ -20,10 +20,12 @@ public record MoveCommand(Direction direction) implements Message {
 
     public static MoveCommand readFrom(DataInputStream in) throws IOException {
         int code = in.readUnsignedByte();
+        Direction direction;
         try {
-            return new MoveCommand(Direction.fromCode(code));
+            direction = Direction.fromCode(code);
         } catch (IllegalArgumentException e) {
             throw new ProtocolException("Código de dirección desconocido: " + code, e);
         }
+        return new MoveCommand(direction);
     }
 }

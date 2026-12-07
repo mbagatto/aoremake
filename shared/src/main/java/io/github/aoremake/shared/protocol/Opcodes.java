@@ -7,7 +7,7 @@ public final class Opcodes {
 
     public static final int WELCOME = 0x81;
 
-    public static final int PLAYER_JOINED = 0x82;
+    public static final int PLAYER_SPAWNED = 0x82;
 
     public static final int PLAYER_LEFT = 0x83;
 

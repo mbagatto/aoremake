@@ -69,7 +69,7 @@ class ProtocolTest {
     @Test
     void playerMovedEventSurvivesTheRoundTrip() throws IOException {
         // arrange
-        PlayerMovedEvent event = new PlayerMovedEvent(7, new Position(3, 5));
+        PlayerMovedEvent event = new PlayerMovedEvent(7, new Position(3, 5), Direction.RIGHT);
 
         // act&assert
         assertThat(roundTrip(event)).isEqualTo(event);
@@ -78,10 +78,26 @@ class ProtocolTest {
     @Test
     void playerMovedEventWritesTheCorrectBytes() throws IOException {
         // arrange
-        PlayerMovedEvent event = new PlayerMovedEvent(7, new Position(3, 5));
+        PlayerMovedEvent event = new PlayerMovedEvent(7, new Position(3, 5), Direction.LEFT);
 
         // act&assert
-        assertThat(bytesOf(event)).isEqualTo(new byte[] {(byte) 0x80, 0, 0, 0, 7, 0, 3, 0, 5});
+        assertThat(bytesOf(event)).isEqualTo(new byte[] {(byte) 0x80, 0, 0, 0, 7, 0, 3, 0, 5, 3});
+    }
+
+    @Test
+    void playerMovedWithAnUnknownDirectionCodeThrowsProtocolException() {
+        // arrange
+        byte[] bytes = {
+            (byte) 0x80,    // opcode PLAYER_MOVED
+            0, 0, 0, 7,     // playerId = 7
+            0, 3, 0, 5,     // position = (3, 5)
+            9               // código de dirección que no existe
+        };
+
+        // act&assert
+        assertThatThrownBy(() -> readerOf(bytes).read())
+            .isInstanceOf(ProtocolException.class)
+            .hasCauseInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
@@ -103,18 +119,18 @@ class ProtocolTest {
     }
 
     @Test
-    void playerJoinedEventSurvivesTheRoundTrip() throws IOException {
+    void playerSpawnedEventSurvivesTheRoundTrip() throws IOException {
         // arrange
-        PlayerJoinedEvent event = new PlayerJoinedEvent(5, new Position(4, 6));
+        PlayerSpawnedEvent event = new PlayerSpawnedEvent(5, new Position(4, 6));
 
         // act&assert
         assertThat(roundTrip(event)).isEqualTo(event);
     }
 
     @Test
-    void playerJoinedEventWritesTheCorrectBytes() throws IOException {
+    void playerSpawnedEventWritesTheCorrectBytes() throws IOException {
         // arrange
-        PlayerJoinedEvent event = new PlayerJoinedEvent(5, new Position(6, 4));
+        PlayerSpawnedEvent event = new PlayerSpawnedEvent(5, new Position(6, 4));
 
         // act&assert
         assertThat(bytesOf(event)).isEqualTo(new byte[] {(byte) 0x82, 0, 0, 0, 5, 0, 6, 0, 4});

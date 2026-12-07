@@ -1,0 +1,91 @@
+package io.github.aoremake.server.game;
+
+import io.github.aoremake.server.world.GameMap;
+import io.github.aoremake.server.world.PlayerNotFoundException;
+import io.github.aoremake.server.world.World;
+import io.github.aoremake.shared.model.Direction;
+import io.github.aoremake.shared.model.Position;
+import io.github.aoremake.shared.protocol.PlayerLeftEvent;
+import io.github.aoremake.shared.protocol.PlayerMovedEvent;
+import io.github.aoremake.shared.protocol.PlayerSpawnedEvent;
+import io.github.aoremake.shared.protocol.WelcomeEvent;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class GameTest {
+    private static final Position SPAWN = new Position(5, 5);
+    private final Game game = new Game(new World(new GameMap(10, 10), SPAWN));
+
+    @Test
+    void connectReturnsWelcomeWithTheIdAndTheSpawnPosition() {
+        // act
+        WelcomeEvent welcome = game.connect(1);
+
+        // assert
+        assertThat(welcome).isEqualTo(new WelcomeEvent(1, SPAWN));
+    }
+
+    @Test
+    void playersVisibleToReturnsEveryOtherPlayerWithItsPosition() {
+        // arrange
+        game.connect(1);
+        game.connect(2);
+
+        // act
+        List<PlayerSpawnedEvent> others = game.playersVisibleTo(2);
+
+        // assert
+        assertThat(others).containsExactly(new PlayerSpawnedEvent(1, SPAWN));
+    }
+
+    @Test
+    void moveReturnsThePlayerMovedEventWithTheNewPositionAndDirection() {
+        // arrange
+        game.connect(1);
+
+        // act
+        PlayerMovedEvent moved = game.move(1, Direction.RIGHT);
+
+        // assert
+        assertThat(moved).isEqualTo(new PlayerMovedEvent(1, SPAWN.adjacent(Direction.RIGHT), Direction.RIGHT));
+    }
+
+    @Test
+    void moveDoesNotChangeThePositionButChangeTheDirectionWhenTheDestinationIsBlocked() {
+        // arrange
+        GameMap map = new GameMap(10, 10);
+        map.block(SPAWN.adjacent(Direction.RIGHT));
+        Game game = new Game(new World(map, SPAWN));
+        game.connect(1);
+
+        // act
+        PlayerMovedEvent moved = game.move(1, Direction.RIGHT);
+
+        // assert
+        assertThat(moved).isEqualTo(new PlayerMovedEvent(1, SPAWN, Direction.RIGHT));
+    }
+
+    @Test
+    void moveThrowsPlayerNotFoundExceptionWhenThePlayerIsNotInTheGame() {
+        // act&assert
+        assertThatThrownBy(() -> game.move(1, Direction.RIGHT))
+            .isInstanceOf(PlayerNotFoundException.class);
+    }
+
+    @Test
+    void disconnectReturnsPlayerLeftEventAndFreesTheTile() {
+        // arrange
+        game.connect(1);
+
+        // act
+        PlayerLeftEvent left = game.disconnect(1);
+
+        // assert
+        assertThat(left).isEqualTo(new PlayerLeftEvent(1));
+        assertThat(game.playersVisibleTo(2)).isEmpty();
+    }
+}

@@ -6,11 +6,11 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 
-public record PlayerJoinedEvent(int playerId, Position position) implements Message {
+public record PlayerSpawnedEvent(int playerId, Position position) implements Message {
 
     @Override
     public int opcode() {
-        return Opcodes.PLAYER_JOINED;
+        return Opcodes.PLAYER_SPAWNED;
     }
 
     @Override
@@ -19,7 +19,7 @@ public record PlayerJoinedEvent(int playerId, Position position) implements Mess
         position.writeTo(out);
     }
 
-    public static PlayerJoinedEvent readFrom(DataInputStream in) throws IOException {
-        return new PlayerJoinedEvent(in.readInt(), Position.readFrom(in));
+    public static PlayerSpawnedEvent readFrom(DataInputStream in) throws IOException {
+        return new PlayerSpawnedEvent(in.readInt(), Position.readFrom(in));
     }
 }
