@@ -5,6 +5,11 @@ import java.util.Optional;
 import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.ReentrantLock;
 
+/*
+ * Cola para pasar elementos entre hilos, con tamaño máximo. push/pop esperan
+ * si está llena/vacía; tryPush/tryPop no esperan. close() despierta a todos
+ * y hace que no entren más elementos.
+ */
 public class Queue<T> {
     private final ArrayDeque<T> elements;
     private final ReentrantLock lock;
