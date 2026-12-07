@@ -1,6 +1,5 @@
 package io.github.aoremake.server.world;
 
-import io.github.aoremake.server.map.InvalidMapException;
 import io.github.aoremake.shared.model.Position;
 
 public class GameMap {
