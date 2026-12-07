@@ -20,13 +20,15 @@ import java.util.Optional;
 public class ClientHandler {
     private static final int QUEUE_CAPACITY = 100;
     private final Socket socket;
+    private final int playerId;
     private final Queue<Message> outQueue = new Queue<>(QUEUE_CAPACITY);
     private final Queue<Message> inQueue = new Queue<>(QUEUE_CAPACITY);
     private final Sender sender;
     private final Receiver receiver;
 
-    public ClientHandler(Socket socket) throws IOException {
+    public ClientHandler(Socket socket, int playerId) throws IOException {
         this.socket = socket;
+        this.playerId = playerId;
         ProtocolWriter writer = new ProtocolWriter(new DataOutputStream(socket.getOutputStream()));
         ProtocolReader reader = new ProtocolReader(new DataInputStream(socket.getInputStream()));
         sender = new Sender(writer, outQueue);
@@ -63,4 +65,6 @@ public class ClientHandler {
         sender.join();
         receiver.join();
     }
+
+    public int playerId() { return playerId; }
 }

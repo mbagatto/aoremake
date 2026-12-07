@@ -1,50 +1,72 @@
 package io.github.aoremake.server.net;
 
+import io.github.aoremake.shared.concurrent.Worker;
+
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketException;
 import java.util.List;
-import java.util.concurrent.BlockingQueue;
-import java.util.concurrent.CopyOnWriteArrayList;
 
-public class Acceptor implements Runnable {
+/*
+ * Hilo que acepta conexiones nuevas y crea un ClientHandler por cliente.
+ */
+public class Acceptor extends Worker {
     private final ServerSocket listener;
-    private final List<ClientHandler> clients = new CopyOnWriteArrayList<>();
-    private final BlockingQueue<GameInput> gameInputs;
+    private final List<ClientHandler> clients;
     private int nextPlayerId = 1;
 
-    public Acceptor(ServerSocket listener, BlockingQueue<GameInput> gameInputs) {
+    public Acceptor(ServerSocket listener, List<ClientHandler> clients) {
         this.listener = listener;
-        this.gameInputs = gameInputs;
+        this.clients = clients;
     }
 
     @Override
-    public void run() {
+    protected void run() {
         try {
-            while (true) {
-                Socket client = listener.accept();
+            while (!listener.isClosed()) {
+                Socket peer = listener.accept();
                 try {
-                    ClientHandler handler = new ClientHandler(client, gameInputs, nextPlayerId++);
-                    clients.add(handler);
-                    handler.start();
+                    ClientHandler client = new ClientHandler(peer, nextPlayerId++);
+                    reap();
+                    clients.add(client);
+                    client.start();
                 } catch (IOException e) {
-                    Sockets.closeQuietly(client);
-                    System.err.println("No se pudo crear el nuevo cliente: " + e.getMessage());
+                    Sockets.closeQuietly(peer);
+                    System.err.println("No se pudo crear el cliente: " + e.getMessage());
                 }
             }
         } catch (SocketException ignored) {
-            // el listener se cerró desde stop(): salida normal
+            // salida normal: cerraron el listener desde stop()
         } catch (IOException e) {
-            throw new RuntimeException("Error al aceptar conexiones", e);
+            System.err.println("Error al aceptar conexiones: " + e.getMessage());
         } finally {
-            for (ClientHandler handler : clients) {
-                handler.stop();
-            }
+            clear();
         }
     }
 
-    public void stop() throws IOException {
-        listener.close();
+    @Override
+    public void stop() {
+        super.stop();
+        Sockets.closeQuietly(listener);
+    }
+
+    private void reap() {
+        clients.removeIf(client -> {
+            boolean dead = !client.isAlive();
+            if (dead) {
+                client.stop(); // sin este paso, el sender no se despierta
+                client.join();
+            }
+            return dead;
+        });
+    }
+
+    private void clear() {
+        for (ClientHandler client : clients) {
+            client.stop();
+            client.join();
+        }
+        clients.clear();
     }
 }

@@ -1,17 +1,17 @@
 package io.github.aoremake.server.net;
 
+import java.io.Closeable;
 import java.io.IOException;
-import java.net.Socket;
 
 final class Sockets {
 
     private Sockets() {}
 
-    static void closeQuietly(Socket socket) {
+    static void closeQuietly(Closeable closeable) {
         try {
-            socket.close();
+            closeable.close();
         } catch (IOException ignored) {
-            // si falla cerrar un socket que ya descartamos, no hay nada que hacer
+            // si falla cerrar algo que ya descartamos, no hay nada que hacer
         }
     }
 }
