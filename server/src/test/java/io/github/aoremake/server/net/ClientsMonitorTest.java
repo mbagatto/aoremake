@@ -1,9 +1,10 @@
 package io.github.aoremake.server.net;
 
+import io.github.aoremake.shared.model.Position;
 import io.github.aoremake.shared.protocol.PlayerLeftEvent;
+import io.github.aoremake.shared.protocol.PlayerSpawnedEvent;
 import org.junit.jupiter.api.Test;
 
-import java.io.IOException;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -19,7 +20,7 @@ class ClientsMonitorTest {
     }
 
     @Test
-    void afterAddTheSnapshotHasTheClient() throws IOException {
+    void afterAddTheSnapshotHasTheClient() {
         // arrange
         ClientHandler client = mock(ClientHandler.class);
 
@@ -98,5 +99,24 @@ class ClientsMonitorTest {
         // assert
         verify(aClient).send(event);
         verify(otherClient).send(event);
+    }
+
+    @Test
+    void broadcastExceptSendsTheMessageToEveryClientButTheExcludedOne() {
+        // arrange
+        ClientHandler excluded = mock(ClientHandler.class);
+        when(excluded.playerId()).thenReturn(1);
+        ClientHandler other = mock(ClientHandler.class);
+        when(other.playerId()).thenReturn(2);
+        monitor.add(excluded);
+        monitor.add(other);
+        PlayerSpawnedEvent event = new PlayerSpawnedEvent(1, new Position(5, 5));
+
+        // act
+        monitor.broadcastExcept(1, event);
+
+        // assert
+        verify(other).send(event);
+        verify(excluded, never()).send(any());
     }
 }
