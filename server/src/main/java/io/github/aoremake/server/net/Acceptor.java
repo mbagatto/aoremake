@@ -2,6 +2,7 @@ package io.github.aoremake.server.net;
 
 import io.github.aoremake.shared.concurrent.Worker;
 import io.github.aoremake.shared.model.PlayerId;
+import io.github.aoremake.shared.net.Closeables;
 
 import java.io.IOException;
 import java.net.ServerSocket;
@@ -32,7 +33,7 @@ public class Acceptor extends Worker {
                     reap();
                     clients.add(client);
                 } catch (IOException e) {
-                    Sockets.closeQuietly(peer);
+                    Closeables.closeQuietly(peer);
                     System.err.println("No se pudo crear el cliente: " + e.getMessage());
                 }
             }
@@ -48,7 +49,7 @@ public class Acceptor extends Worker {
     @Override
     public void stop() {
         super.stop();
-        Sockets.closeQuietly(listener);
+        Closeables.closeQuietly(listener);
     }
 
     private void reap() {

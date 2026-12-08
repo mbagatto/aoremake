@@ -5,6 +5,7 @@ import io.github.aoremake.shared.concurrent.QueueClosedException;
 import io.github.aoremake.shared.model.PlayerId;
 import io.github.aoremake.shared.net.Receiver;
 import io.github.aoremake.shared.net.Sender;
+import io.github.aoremake.shared.net.Closeables;
 import io.github.aoremake.shared.protocol.*;
 
 import java.io.DataInputStream;
@@ -56,7 +57,7 @@ public class ClientHandler {
     }
 
     public void stop() {
-        Sockets.closeQuietly(socket); // despierta al Receiver
+        Closeables.closeQuietly(socket); // despierta al Receiver
         sender.stop(); // cierra la outQueue
     }
 
