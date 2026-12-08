@@ -82,22 +82,22 @@ class GameLoopTest {
         verify(clients).broadcastExcept(1, new PlayerSpawnedEvent(1, SPAWN));
     }
 
-//    @Test
-//    void moveCommandIsBroadcastAsPlayerMovedEvent() {
-//        // arrange
-//        ClientHandler client = mock(ClientHandler.class);
-//        when(client.tryReceive()).thenReturn(
-//            Optional.of(new MoveCommand(Direction.RIGHT)),
-//            Optional.empty());
-//        when(clients.snapshot()).thenReturn(List.of(client));
-//
-//        // act
-//        loop.tick();
-//
-//        // assert
-//        verify(clients).broadcast(
-//            new PlayerMovedEvent(1, SPAWN.adjacent(Direction.RIGHT), Direction.RIGHT));
-//    }
+    @Test
+    void moveCommandIsBroadcastAsPlayerMovedEvent() {
+        // arrange
+        ClientHandler client = aliveClient(1);
+        when(client.tryReceive())
+            .thenReturn(Optional.of(new MoveCommand(Direction.RIGHT)))
+            .thenReturn(Optional.empty());
+        when(clients.snapshot()).thenReturn(List.of(client));
+
+        // act
+        loop.tick();
+
+        // assert
+        verify(clients).broadcast(
+            new PlayerMovedEvent(1, SPAWN.adjacent(Direction.RIGHT), Direction.RIGHT));
+    }
 
     private ClientHandler aliveClient(int playerId) {
         ClientHandler client = mock(ClientHandler.class);

@@ -3,9 +3,7 @@ package io.github.aoremake.server.game;
 import io.github.aoremake.server.net.ClientHandler;
 import io.github.aoremake.server.net.ClientsMonitor;
 import io.github.aoremake.shared.concurrent.Worker;
-import io.github.aoremake.shared.protocol.Message;
-import io.github.aoremake.shared.protocol.PlayerSpawnedEvent;
-import io.github.aoremake.shared.protocol.WelcomeEvent;
+import io.github.aoremake.shared.protocol.*;
 
 import java.util.HashSet;
 import java.util.List;
@@ -16,7 +14,7 @@ import java.util.Set;
  * Hilo del juego: loop a ritmo constante detecta conexiones, procesa los mensajes
  * de cada cliente y desconexiones, y reparte los eventos que produce Game.
  */
-public class GameLoop extends Worker {
+public class GameLoop extends Worker implements CommandHandler {
     private final ClientsMonitor clients;
     private final Game game;
     private final Set<Integer> knownPlayers = new HashSet<>();
@@ -34,10 +32,15 @@ public class GameLoop extends Worker {
         }
     }
 
+    @Override
+    public void onMove(int playerId, MoveCommand move) {
+        clients.broadcast(game.move(playerId, move.direction()));
+    }
+
     void tick() {
         List<ClientHandler> snapshot = clients.snapshot();
         acceptNewPlayers(snapshot);
-        // processMessages(snapshot);
+        processMessages(snapshot);
     }
 
     private void acceptNewPlayers(List<ClientHandler> snapshot) {
@@ -55,15 +58,16 @@ public class GameLoop extends Worker {
         }
     }
 
-//    private void processMessages(List<ClientHandler> snapshot) {
-//        for (ClientHandler client : snapshot) {
-//            int id = client.playerId();
-//            if (knownPlayers.contains(id)) {
-//                Optional<Message> message = client.tryReceive();
-//                while (message.isPresent()) {
-//                    handle(id, message.get());
-//                }
-//            }
-//        }
-//    }
+    private void processMessages(List<ClientHandler> snapshot) {
+        for (ClientHandler client : snapshot) {
+            int id = client.playerId();
+            if (knownPlayers.contains(id)) {
+                Optional<ClientCommand> command = client.tryReceive();
+                while (command.isPresent()) {
+                    command.get().dispatchTo(this, id);
+                    command = client.tryReceive();
+                }
+            }
+        }
+    }
 }
