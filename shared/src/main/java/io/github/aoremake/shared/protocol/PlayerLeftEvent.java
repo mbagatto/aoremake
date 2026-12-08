@@ -20,6 +20,11 @@ public record PlayerLeftEvent(PlayerId id) implements ServerEvent {
         id.writeTo(out);
     }
 
+    @Override
+    public void dispatchTo(EventHandler handler) {
+        handler.onPlayerLeft(this);
+    }
+
     public static PlayerLeftEvent readFrom(DataInputStream in) throws IOException {
         return new PlayerLeftEvent(PlayerId.readFrom(in));
     }

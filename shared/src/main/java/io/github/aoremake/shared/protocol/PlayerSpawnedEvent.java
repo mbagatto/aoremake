@@ -20,6 +20,11 @@ public record PlayerSpawnedEvent(PlayerId id, Position position) implements Serv
         position.writeTo(out);
     }
 
+    @Override
+    public void dispatchTo(EventHandler handler) {
+        handler.onPlayerSpawned(this);
+    }
+
     public static PlayerSpawnedEvent readFrom(DataInputStream in) throws IOException {
         return new PlayerSpawnedEvent(PlayerId.readFrom(in), Position.readFrom(in));
     }

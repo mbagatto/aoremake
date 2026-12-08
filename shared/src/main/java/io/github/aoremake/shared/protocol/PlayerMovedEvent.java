@@ -25,6 +25,11 @@ public record PlayerMovedEvent(PlayerId id, Position position, Direction directi
         DirectionCodec.writeTo(out, direction);
     }
 
+    @Override
+    public void dispatchTo(EventHandler handler) {
+        handler.onPlayerMoved(this);
+    }
+
     public static PlayerMovedEvent readFrom(DataInputStream in) throws IOException {
         PlayerId id = PlayerId.readFrom(in);
         Position position = Position.readFrom(in);
