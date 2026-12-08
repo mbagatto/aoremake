@@ -7,10 +7,7 @@ import io.github.aoremake.server.world.World;
 import io.github.aoremake.shared.model.Direction;
 import io.github.aoremake.shared.model.PlayerId;
 import io.github.aoremake.shared.model.Position;
-import io.github.aoremake.shared.protocol.MoveCommand;
-import io.github.aoremake.shared.protocol.PlayerMovedEvent;
-import io.github.aoremake.shared.protocol.PlayerSpawnedEvent;
-import io.github.aoremake.shared.protocol.WelcomeEvent;
+import io.github.aoremake.shared.protocol.*;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -28,20 +25,22 @@ class GameLoopTest {
     @Test
     void newClientReceivesItsWelcome() {
         // arrange
-        ClientHandler client = aliveClient(new PlayerId(1));
+        PlayerId id = new PlayerId(1);
+        ClientHandler client = aliveClient(id);
         when(clients.snapshot()).thenReturn(List.of(client));
 
         // act
         loop.tick();
 
         // assert
-        verify(client).send(new WelcomeEvent(new PlayerId(1), SPAWN));
+        verify(client).send(new WelcomeEvent(id, SPAWN));
     }
 
     @Test
     void newClientReceivesAPlayerSpawnedEventForEachExistingPlayer() {
         // arrange
-        ClientHandler existing = aliveClient(new PlayerId(1));
+        PlayerId existingId = new PlayerId(1);
+        ClientHandler existing = aliveClient(existingId);
         when(clients.snapshot()).thenReturn(List.of(existing));
         loop.tick();
 
@@ -52,7 +51,7 @@ class GameLoopTest {
         loop.tick();
 
         // assert
-        verify(newClient).send(new PlayerSpawnedEvent(new PlayerId(1), SPAWN));
+        verify(newClient).send(new PlayerSpawnedEvent(existingId, SPAWN));
     }
 
     @Test
@@ -68,25 +67,28 @@ class GameLoopTest {
 
         // assert
         verify(client, never()).send(any());
+        verify(clients, never()).broadcast(any(PlayerLeftEvent.class));
     }
 
     @Test
     void otherPlayersAreToldAboutTheNewOne() {
         // arrange
-        ClientHandler newClient = aliveClient(new PlayerId(1));
+        PlayerId id = new PlayerId(1);
+        ClientHandler newClient = aliveClient(id);
         when(clients.snapshot()).thenReturn(List.of(newClient));
 
         // act
         loop.tick();
 
         // assert
-        verify(clients).broadcastExcept(new PlayerId(1), new PlayerSpawnedEvent(new PlayerId(1), SPAWN));
+        verify(clients).broadcastExcept(id, new PlayerSpawnedEvent(id, SPAWN));
     }
 
     @Test
     void moveCommandIsBroadcastAsPlayerMovedEvent() {
         // arrange
-        ClientHandler client = aliveClient(new PlayerId(1));
+        PlayerId id = new PlayerId(1);
+        ClientHandler client = aliveClient(id);
         when(client.tryReceive())
             .thenReturn(Optional.of(new MoveCommand(Direction.RIGHT)))
             .thenReturn(Optional.empty());
@@ -97,7 +99,39 @@ class GameLoopTest {
 
         // assert
         verify(clients).broadcast(
-            new PlayerMovedEvent(new PlayerId(1), SPAWN.adjacent(Direction.RIGHT), Direction.RIGHT));
+            new PlayerMovedEvent(id, SPAWN.adjacent(Direction.RIGHT), Direction.RIGHT));
+    }
+
+    @Test
+    void playerLeftEventIsBroadcastWhenAClientDisappearsFromTheSnapshot() {
+        // arrange
+        PlayerId id = new PlayerId(1);
+        ClientHandler client = aliveClient(id);
+        when(clients.snapshot()).thenReturn(List.of(client));
+        loop.tick();
+        when(clients.snapshot()).thenReturn(List.of()); // el cliente se va
+
+        // act
+        loop.tick(); // "descubre" que el cliente se fue
+
+        // assert
+        verify(clients).broadcast(new PlayerLeftEvent(id));
+    }
+
+    @Test
+    void playerLeftEventIsBroadcastWhenAClientIsNoLongerAlive() {
+        // arrange
+        PlayerId id = new PlayerId(1);
+        ClientHandler client = aliveClient(id);
+        when(clients.snapshot()).thenReturn(List.of(client));
+        loop.tick();
+        when(client.isAlive()).thenReturn(false);
+
+        // act
+        loop.tick();
+
+        // assert
+        verify(clients).broadcast(new PlayerLeftEvent(id));
     }
 
     private ClientHandler aliveClient(PlayerId id) {

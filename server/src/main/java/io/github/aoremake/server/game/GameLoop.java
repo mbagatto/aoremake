@@ -6,10 +6,7 @@ import io.github.aoremake.shared.concurrent.Worker;
 import io.github.aoremake.shared.model.PlayerId;
 import io.github.aoremake.shared.protocol.*;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 
 /*
  * Hilo del juego: loop a ritmo constante detecta conexiones, procesa los mensajes
@@ -42,6 +39,7 @@ public class GameLoop extends Worker implements CommandHandler {
         List<ClientHandler> snapshot = clients.snapshot();
         acceptNewPlayers(snapshot);
         processMessages(snapshot);
+        removeGonePlayers(snapshot);
     }
 
     private void acceptNewPlayers(List<ClientHandler> snapshot) {
@@ -69,6 +67,27 @@ public class GameLoop extends Worker implements CommandHandler {
                     command = client.tryReceive();
                 }
             }
+        }
+    }
+
+    private void removeGonePlayers(List<ClientHandler> snapshot) {
+        Set<PlayerId> stillAlive = new HashSet<>();
+        for (ClientHandler client : snapshot) {
+            if (client.isAlive()) {
+                stillAlive.add(client.playerId());
+            }
+        }
+
+        List<PlayerId> gone = new ArrayList<>();
+        for (PlayerId id : knownPlayers) {
+            if (!stillAlive.contains(id)) {
+                gone.add(id);
+            }
+        }
+
+        for (PlayerId id : gone) {
+            knownPlayers.remove(id);
+            clients.broadcast(game.disconnect(id));
         }
     }
 }
