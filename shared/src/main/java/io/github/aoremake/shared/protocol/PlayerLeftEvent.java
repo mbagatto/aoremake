@@ -4,7 +4,7 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 
-public record PlayerLeftEvent(int playerId) implements Message {
+public record PlayerLeftEvent(int playerId) implements ServerEvent {
     @Override
     public int opcode() {
         return Opcodes.PLAYER_LEFT;

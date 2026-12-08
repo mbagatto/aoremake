@@ -81,14 +81,14 @@ class ProtocolTest {
         PlayerMovedEvent event = new PlayerMovedEvent(7, new Position(3, 5), Direction.LEFT);
 
         // act&assert
-        assertThat(bytesOf(event)).isEqualTo(new byte[] {(byte) 0x80, 0, 0, 0, 7, 0, 3, 0, 5, 3});
+        assertThat(bytesOf(event)).isEqualTo(new byte[] {(byte) 0x81, 0, 0, 0, 7, 0, 3, 0, 5, 3});
     }
 
     @Test
     void playerMovedWithAnUnknownDirectionCodeThrowsProtocolException() {
         // arrange
         byte[] bytes = {
-            (byte) 0x80,    // opcode PLAYER_MOVED
+            (byte) 0x81,    // opcode PLAYER_MOVED
             0, 0, 0, 7,     // playerId = 7
             0, 3, 0, 5,     // position = (3, 5)
             9               // código de dirección que no existe
@@ -115,7 +115,7 @@ class ProtocolTest {
         WelcomeEvent event = new WelcomeEvent(8, new Position(3, 2));
 
         // act&assert
-        assertThat(bytesOf(event)).isEqualTo(new byte[] {(byte) 0x81, 0, 0, 0, 8, 0, 3, 0, 2});
+        assertThat(bytesOf(event)).isEqualTo(new byte[] {(byte) 0x80, 0, 0, 0, 8, 0, 3, 0, 2});
     }
 
     @Test

@@ -6,7 +6,7 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 
-public record PlayerSpawnedEvent(int playerId, Position position) implements Message {
+public record PlayerSpawnedEvent(int playerId, Position position) implements ServerEvent {
 
     @Override
     public int opcode() {

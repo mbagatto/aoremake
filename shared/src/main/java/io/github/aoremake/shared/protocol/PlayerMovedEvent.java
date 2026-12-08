@@ -7,7 +7,10 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 
-public record PlayerMovedEvent(int playerId, Position position, Direction direction) implements Message {
+/*
+ * ServerEvent: un jugador quedó en esta posición mirando hacia esta dirección.
+ */
+public record PlayerMovedEvent(int playerId, Position position, Direction direction) implements ServerEvent {
 
     @Override
     public int opcode() {
@@ -18,19 +21,13 @@ public record PlayerMovedEvent(int playerId, Position position, Direction direct
     public void writeTo(DataOutputStream out) throws IOException {
         out.writeInt(playerId);
         position.writeTo(out);
-        out.writeByte(direction.code());
+        DirectionCodec.writeTo(out, direction);
     }
 
     public static PlayerMovedEvent readFrom(DataInputStream in) throws IOException {
         int playerId = in.readInt();
         Position position = Position.readFrom(in);
-        int code = in.readUnsignedByte();
-        Direction direction;
-        try {
-            direction = Direction.fromCode(code);
-        } catch (IllegalArgumentException e) {
-            throw new ProtocolException("Código de dirección desconocido: " + code, e);
-        }
+        Direction direction = DirectionCodec.readFrom(in);
         return new PlayerMovedEvent(playerId, position, direction);
     }
 }
