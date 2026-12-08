@@ -2,10 +2,19 @@ plugins {
   id 'application'
 }
 
+configurations {
+  mockitoAgent
+}
+
+def mockitoVersion = '5.25.0'
 dependencies {
   testImplementation platform('org.junit:junit-bom:5.11.4')
   testImplementation 'org.junit.jupiter:junit-jupiter'
   testImplementation 'org.assertj:assertj-core:3.27.7'
+  testImplementation "org.mockito:mockito-core:${mockitoVersion}"
+  mockitoAgent("org.mockito:mockito-core:${mockitoVersion}") {
+    transitive = false
+  }
   testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
   implementation project(':shared')
 }
@@ -16,4 +25,9 @@ application {
 
 test {
   useJUnitPlatform()
+  jvmArgs += "-javaagent:${configurations.mockitoAgent.asPath}"
+}
+
+run {
+  standardInput = System.in
 }

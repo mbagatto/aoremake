@@ -8,6 +8,7 @@ dependencies {
     implementation "io.github.berstanio:gdx-svmhelper-annotations:$graalHelperVersion"
   }
 
+  implementation project(':client')
   implementation project(':shared')
 }
 

@@ -113,7 +113,6 @@ public class Queue<T> {
         }
     }
 
-    // private methods
     private boolean isFull() { return elements.size() >= capacity; }
 
     private boolean isEmpty() { return elements.isEmpty(); }

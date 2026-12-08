@@ -1,12 +1,16 @@
 package io.github.aoremake.shared.protocol;
 
 import io.github.aoremake.shared.model.Direction;
+import io.github.aoremake.shared.model.PlayerId;
 
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 
-public record MoveCommand(Direction direction) implements Message {
+/*
+ * ClientCommand: pide mover a su jugador un tile en una dirección.
+ */
+public record MoveCommand(Direction direction) implements ClientCommand {
 
     @Override
     public int opcode() {
@@ -15,15 +19,15 @@ public record MoveCommand(Direction direction) implements Message {
 
     @Override
     public void writeTo(DataOutputStream out) throws IOException {
-        out.writeByte(direction.code());
+        DirectionCodec.writeTo(out, direction);
+    }
+
+    @Override
+    public void dispatchTo(CommandHandler handler, PlayerId id) {
+        handler.onMove(id, this);
     }
 
     public static MoveCommand readFrom(DataInputStream in) throws IOException {
-        int code = in.readUnsignedByte();
-        try {
-            return new MoveCommand(Direction.fromCode(code));
-        } catch (IllegalArgumentException e) {
-            throw new ProtocolException("Código de dirección desconocido: " + code, e);
-        }
+        return new MoveCommand(DirectionCodec.readFrom(in));
     }
 }

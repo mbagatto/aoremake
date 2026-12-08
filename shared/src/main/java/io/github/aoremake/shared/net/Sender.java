@@ -8,11 +8,11 @@ import io.github.aoremake.shared.protocol.ProtocolWriter;
 
 import java.io.IOException;
 
-public class Sender extends Worker {
+public class Sender<T extends Message> extends Worker {
     private final ProtocolWriter writer;
-    private final Queue<Message> queue;
+    private final Queue<T> queue;
 
-    public Sender(ProtocolWriter writer, Queue<Message> queue) {
+    public Sender(ProtocolWriter writer, Queue<T> queue) {
         this.writer = writer;
         this.queue = queue;
     }

@@ -18,7 +18,7 @@ class MovementTest {
     @BeforeEach
     void setUp() {
         map = new GameMap(5, 5);
-        world = new World(map);
+        world = new World(map, new Position(3, 2));
         player = new Player();
     }
 
@@ -28,10 +28,11 @@ class MovementTest {
         world.addPlayer(player, new Position(0, 0));
 
         // act
-        world.move(player, Direction.RIGHT);
+        boolean moved = world.move(player, Direction.RIGHT);
 
         // assert
         assertThat(player.position()).isEqualTo(new Position(1, 0));
+        assertThat(moved).isTrue();
     }
 
     @Test
@@ -42,10 +43,11 @@ class MovementTest {
         map.block(new Position(1, 0));
 
         // act
-        world.move(player, Direction.RIGHT);
+        boolean moved = world.move(player, Direction.RIGHT);
 
         // assert
         assertThat(player.position()).isEqualTo(start);
+        assertThat(moved).isFalse();
     }
 
     @ParameterizedTest
@@ -61,10 +63,11 @@ class MovementTest {
         world.addPlayer(player, start);
 
         // act
-        world.move(player, direction);
+        boolean moved = world.move(player, direction);
 
         // assert
         assertThat(player.position()).isEqualTo(start);
+        assertThat(moved).isFalse();
     }
 
     @Test
@@ -75,10 +78,11 @@ class MovementTest {
         world.addPlayer(new Player(), new Position(1, 0));
 
         // act
-        world.move(player, Direction.RIGHT);
+        boolean moved = world.move(player, Direction.RIGHT);
 
         // assert
         assertThat(player.position()).isEqualTo(start);
+        assertThat(moved).isFalse();
     }
 
     @Test
@@ -87,10 +91,11 @@ class MovementTest {
         world.addPlayer(player, new Position(0, 0));
 
         // act
-        world.move(player, Direction.RIGHT);
+        boolean moved = world.move(player, Direction.RIGHT);
 
         // assert
         assertThat(player.facingDirection()).isEqualTo(Direction.RIGHT);
+        assertThat(moved).isTrue();
     }
 
     @Test
@@ -100,10 +105,11 @@ class MovementTest {
         map.block(new Position(1, 0));
 
         // act
-        world.move(player, Direction.RIGHT);
+        boolean moved = world.move(player, Direction.RIGHT);
 
         // assert
         assertThat(player.facingDirection()).isEqualTo(Direction.RIGHT);
+        assertThat(moved).isFalse();
     }
 
     @Test

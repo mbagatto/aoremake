@@ -14,7 +14,7 @@ class AddPlayerTest {
     @BeforeEach
     void setUp() {
         map = new GameMap(5, 5);
-        world = new World(map);
+        world = new World(map, new Position(3, 2));
         player = new Player();
     }
 

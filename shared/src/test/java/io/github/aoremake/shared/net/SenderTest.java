@@ -7,12 +7,12 @@ import io.github.aoremake.shared.protocol.MoveCommand;
 import io.github.aoremake.shared.protocol.ProtocolWriter;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
+import org.mockito.InOrder;
 
-import java.io.ByteArrayOutputStream;
-import java.io.DataOutputStream;
 import java.io.IOException;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.*;
 
 class SenderTest {
 
@@ -27,8 +27,8 @@ class SenderTest {
         queue.push(second);
         queue.close();
 
-        ByteArrayOutputStream sent = new ByteArrayOutputStream();
-        Sender sender = new Sender(new ProtocolWriter(new DataOutputStream(sent)), queue);
+        ProtocolWriter writer = mock(ProtocolWriter.class);
+        Sender<Message> sender = new Sender<>(writer, queue);
 
         // act
         sender.start();
@@ -36,19 +36,22 @@ class SenderTest {
 
         // assert
         assertThat(sender.isAlive()).isFalse();
-        assertThat(sent.toByteArray()).isEqualTo(bytesOf(first, second));
+        InOrder inOrder = inOrder(writer);
+        inOrder.verify(writer).write(first);
+        inOrder.verify(writer).write(second);
     }
 
     @Test
     @Timeout(value = 2, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
-    void stopWakesUpASenderBlockedInPop() {
+    void stopWakesUpASenderBlockedInPop() throws IOException {
         // arrange
         Queue<Message> queue = new Queue<>(5);
-        ByteArrayOutputStream sent = new ByteArrayOutputStream();
-        Sender sender = new Sender(new ProtocolWriter(new DataOutputStream(sent)), queue);
+        ProtocolWriter writer = mock(ProtocolWriter.class);
+        Sender<Message> sender = new Sender<>(writer, queue);
+        Message message = new MoveCommand(Direction.RIGHT);
         sender.start();
-        queue.push(new MoveCommand(Direction.RIGHT));
-        waitUntilSomethingIsSent(sent);
+        queue.push(message);
+        verify(writer, timeout(1000)).write(message);
 
         // act
         sender.stop();
@@ -56,20 +59,5 @@ class SenderTest {
 
         // assert
         assertThat(sender.isAlive()).isFalse();
-    }
-
-    private byte[] bytesOf(Message... messages) throws IOException {
-        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        ProtocolWriter writer = new ProtocolWriter(new DataOutputStream(bytes));
-        for (Message message : messages) {
-            writer.write(message);
-        }
-        return bytes.toByteArray();
-    }
-
-    private void waitUntilSomethingIsSent(ByteArrayOutputStream sent) {
-        while (sent.size() == 0) {
-            Thread.onSpinWait();
-        }
     }
 }

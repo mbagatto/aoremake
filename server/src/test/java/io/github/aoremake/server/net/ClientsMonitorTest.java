@@ -1,11 +1,15 @@
 package io.github.aoremake.server.net;
 
+import io.github.aoremake.shared.model.PlayerId;
+import io.github.aoremake.shared.model.Position;
+import io.github.aoremake.shared.protocol.PlayerLeftEvent;
+import io.github.aoremake.shared.protocol.PlayerSpawnedEvent;
 import org.junit.jupiter.api.Test;
 
-import java.io.IOException;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.*;
 
 class ClientsMonitorTest {
     private final ClientsMonitor monitor = new ClientsMonitor();
@@ -17,9 +21,9 @@ class ClientsMonitorTest {
     }
 
     @Test
-    void afterAddTheSnapshotHasTheClient() throws IOException {
+    void afterAddTheSnapshotHasTheClient() {
         // arrange
-        ClientHandler client = new ClientHandler(new FakeSocket(), 1);
+        ClientHandler client = mock(ClientHandler.class);
 
         // act
         monitor.add(client);
@@ -29,11 +33,12 @@ class ClientsMonitorTest {
     }
 
     @Test
-    void removeDeadReturnsTheDeadClientsAndKeepsTheAliveOnes() throws IOException {
+    void removeDeadReturnsTheDeadClientsAndKeepsTheAliveOnes() {
         // arrange
-        ClientHandler aliveClient = new ClientHandler(new FakeSocket(), 1);
-        aliveClient.start();
-        ClientHandler deadClient = new ClientHandler(new FakeSocket(), 2);
+        ClientHandler aliveClient = mock(ClientHandler.class);
+        when(aliveClient.isAlive()).thenReturn(true);
+        ClientHandler deadClient = mock(ClientHandler.class);
+        when(deadClient.isAlive()).thenReturn(false);
 
         monitor.add(aliveClient);
         monitor.add(deadClient);
@@ -47,10 +52,10 @@ class ClientsMonitorTest {
     }
 
     @Test
-    void removeAllReturnsAllClientsAndLeavesTheMonitorEmpty() throws IOException {
+    void removeAllReturnsAllClientsAndLeavesTheMonitorEmpty() {
         // arrange
-        ClientHandler aClient = new ClientHandler(new FakeSocket(), 1);
-        ClientHandler otherClient = new ClientHandler(new FakeSocket(), 2);
+        ClientHandler aClient = mock(ClientHandler.class);
+        ClientHandler otherClient = mock(ClientHandler.class);
 
         monitor.add(aClient);
         monitor.add(otherClient);
@@ -64,10 +69,10 @@ class ClientsMonitorTest {
     }
 
     @Test
-    void snapshotDoesNotChangeAfterAddingAnotherClient() throws IOException {
+    void snapshotDoesNotChangeAfterAddingAnotherClient() {
         // arrange
-        ClientHandler aClient = new ClientHandler(new FakeSocket(), 1);
-        ClientHandler otherClient = new ClientHandler(new FakeSocket(), 2);
+        ClientHandler aClient = mock(ClientHandler.class);
+        ClientHandler otherClient = mock(ClientHandler.class);
 
         monitor.add(aClient);
         List<ClientHandler> snapshot = monitor.snapshot();
@@ -78,5 +83,41 @@ class ClientsMonitorTest {
         // assert
         assertThat(snapshot).containsExactly(aClient);
         assertThat(monitor.snapshot()).containsExactly(aClient, otherClient);
+    }
+
+    @Test
+    void broadcastSendsTheMessageToEveryClient() {
+        // arrange
+        ClientHandler aClient = mock(ClientHandler.class);
+        ClientHandler otherClient = mock(ClientHandler.class);
+        monitor.add(aClient);
+        monitor.add(otherClient);
+        PlayerLeftEvent event = new PlayerLeftEvent(new PlayerId(3));
+
+        // act
+        monitor.broadcast(event);
+
+        // assert
+        verify(aClient).send(event);
+        verify(otherClient).send(event);
+    }
+
+    @Test
+    void broadcastExceptSendsTheMessageToEveryClientButTheExcludedOne() {
+        // arrange
+        ClientHandler excluded = mock(ClientHandler.class);
+        when(excluded.playerId()).thenReturn(new PlayerId(1));
+        ClientHandler other = mock(ClientHandler.class);
+        when(other.playerId()).thenReturn(new PlayerId(2));
+        monitor.add(excluded);
+        monitor.add(other);
+        PlayerSpawnedEvent event = new PlayerSpawnedEvent(new PlayerId(1), new Position(5, 5));
+
+        // act
+        monitor.broadcastExcept(new PlayerId(1), event);
+
+        // assert
+        verify(other).send(event);
+        verify(excluded, never()).send(any());
     }
 }

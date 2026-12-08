@@ -8,10 +8,12 @@ import java.util.List;
 
 public class World {
     private final GameMap map;
+    private final Position initialSpawn;
     private final List<Player> players = new ArrayList<>();
 
-    public World(GameMap map) {
+    public World(GameMap map, Position initialSpawn) {
         this.map = map;
+        this.initialSpawn = initialSpawn;
     }
 
     public void addPlayer(Player player, Position position) {
@@ -25,7 +27,7 @@ public class World {
         players.add(player);
     }
 
-    public void move(Player player, Direction direction) {
+    public boolean move(Player player, Direction direction) {
         if (!players.contains(player)) {
             throw new PlayerNotFoundException("El jugador no se encuentra en el mundo");
         }
@@ -34,10 +36,29 @@ public class World {
         Position destination = player.position().adjacent(direction);
         if (isFree(destination)) {
             player.placeAt(destination);
+            return true;
+        }
+        return false;
+    }
+
+    public Position spawn(Player player) {
+        Position position = initialSpawn;
+        while (map.contains(position)) {
+            if (isFree(position)) {
+                addPlayer(player, position);
+                return position;
+            }
+            position = position.adjacent(Direction.RIGHT);
+        }
+        throw new InvalidPositionException("No hay lugar libre a la derecha de " + initialSpawn);
+    }
+
+    public void removePlayer(Player player) {
+        if (!players.remove(player)) {
+            throw new PlayerNotFoundException("El jugador no se encuentra en el mundo");
         }
     }
 
-    // private methods
     private boolean isOccupied(Position position) {
         for (Player player : players) {
             if (position.equals(player.position())) {

@@ -2,11 +2,11 @@ package io.github.aoremake.server.net;
 
 import io.github.aoremake.shared.concurrent.Queue;
 import io.github.aoremake.shared.concurrent.QueueClosedException;
+import io.github.aoremake.shared.model.PlayerId;
 import io.github.aoremake.shared.net.Receiver;
 import io.github.aoremake.shared.net.Sender;
-import io.github.aoremake.shared.protocol.Message;
-import io.github.aoremake.shared.protocol.ProtocolReader;
-import io.github.aoremake.shared.protocol.ProtocolWriter;
+import io.github.aoremake.shared.net.Closeables;
+import io.github.aoremake.shared.protocol.*;
 
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
@@ -20,19 +20,19 @@ import java.util.Optional;
 public class ClientHandler {
     private static final int QUEUE_CAPACITY = 100;
     private final Socket socket;
-    private final int playerId;
-    private final Queue<Message> outQueue = new Queue<>(QUEUE_CAPACITY);
-    private final Queue<Message> inQueue = new Queue<>(QUEUE_CAPACITY);
-    private final Sender sender;
-    private final Receiver receiver;
+    private final PlayerId id;
+    private final Queue<ServerEvent> outQueue = new Queue<>(QUEUE_CAPACITY);
+    private final Queue<ClientCommand> inQueue = new Queue<>(QUEUE_CAPACITY);
+    private final Sender<ServerEvent> sender;
+    private final Receiver<ClientCommand> receiver;
 
-    public ClientHandler(Socket socket, int playerId) throws IOException {
+    public ClientHandler(Socket socket, PlayerId id) throws IOException {
         this.socket = socket;
-        this.playerId = playerId;
+        this.id = id;
         ProtocolWriter writer = new ProtocolWriter(new DataOutputStream(socket.getOutputStream()));
-        ProtocolReader reader = new ProtocolReader(new DataInputStream(socket.getInputStream()));
-        sender = new Sender(writer, outQueue);
-        receiver = new Receiver(reader, inQueue);
+        CommandReader reader = new CommandReader(new DataInputStream(socket.getInputStream()));
+        sender = new Sender<>(writer, outQueue);
+        receiver = new Receiver<>(reader, inQueue);
     }
 
     public void start() {
@@ -40,15 +40,15 @@ public class ClientHandler {
         receiver.start();
     }
 
-    public void send(Message message) {
+    public void send(ServerEvent event) {
         try {
-            outQueue.tryPush(message); // si la cola está llena, el mensaje se descarta
+            outQueue.tryPush(event); // si la cola está llena, el mensaje se descarta
         } catch (QueueClosedException ignored) {
             // el cliente ya se detuvo: el mensaje no le llega
         }
     }
 
-    public Optional<Message> tryReceive() {
+    public Optional<ClientCommand> tryReceive() {
         return inQueue.tryPop();
     }
 
@@ -57,7 +57,7 @@ public class ClientHandler {
     }
 
     public void stop() {
-        Sockets.closeQuietly(socket); // despierta al Receiver
+        Closeables.closeQuietly(socket); // despierta al Receiver
         sender.stop(); // cierra la outQueue
     }
 
@@ -66,5 +66,5 @@ public class ClientHandler {
         receiver.join();
     }
 
-    public int playerId() { return playerId; }
+    public PlayerId playerId() { return id; }
 }

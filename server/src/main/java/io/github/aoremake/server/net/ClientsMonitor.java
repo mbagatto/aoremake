@@ -1,5 +1,8 @@
 package io.github.aoremake.server.net;
 
+import io.github.aoremake.shared.model.PlayerId;
+import io.github.aoremake.shared.protocol.ServerEvent;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.locks.ReentrantLock;
@@ -49,6 +52,30 @@ public class ClientsMonitor {
             List<ClientHandler> removed = new ArrayList<>(clients);
             clients.clear();
             return removed;
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    public void broadcast(ServerEvent event) {
+        lock.lock();
+        try {
+            for (ClientHandler c : clients) {
+                c.send(event);
+            }
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    public void broadcastExcept(PlayerId id, ServerEvent event) {
+        lock.lock();
+        try {
+            for (ClientHandler c : clients) {
+                if (!c.playerId().equals(id)) {
+                    c.send(event);
+                }
+            }
         } finally {
             lock.unlock();
         }

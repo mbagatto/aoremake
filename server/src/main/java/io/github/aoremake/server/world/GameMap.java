@@ -25,19 +25,18 @@ public class GameMap {
         return false;
     }
 
-    // private methods
+    boolean contains(Position position) {
+        return 0 <= position.y()
+            && position.y() < height()
+            && 0 <= position.x()
+            && position.x() < width();
+    }
+
     private int width() {
         return blocked[0].length;
     }
 
     private int height() {
         return blocked.length;
-    }
-
-    private boolean contains(Position position) {
-        return 0 <= position.y()
-                && position.y() < height()
-                && 0 <= position.x()
-                && position.x() < width();
     }
 }
