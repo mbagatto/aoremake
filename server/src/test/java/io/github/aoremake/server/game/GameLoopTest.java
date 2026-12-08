@@ -6,6 +6,7 @@ import io.github.aoremake.server.world.GameMap;
 import io.github.aoremake.server.world.World;
 import io.github.aoremake.shared.model.Direction;
 import io.github.aoremake.shared.model.PlayerId;
+import io.github.aoremake.shared.model.Pose;
 import io.github.aoremake.shared.model.Position;
 import io.github.aoremake.shared.protocol.*;
 import org.junit.jupiter.api.Test;
@@ -33,7 +34,7 @@ class GameLoopTest {
         loop.tick();
 
         // assert
-        verify(client).send(new WelcomeEvent(id, SPAWN));
+        verify(client).send(new WelcomeEvent(id, new Pose(SPAWN, Direction.DOWN)));
     }
 
     @Test
@@ -51,7 +52,7 @@ class GameLoopTest {
         loop.tick();
 
         // assert
-        verify(newClient).send(new PlayerSpawnedEvent(existingId, SPAWN));
+        verify(newClient).send(new PlayerSpawnedEvent(existingId, new Pose(SPAWN, Direction.DOWN)));
     }
 
     @Test
@@ -81,7 +82,7 @@ class GameLoopTest {
         loop.tick();
 
         // assert
-        verify(clients).broadcastExcept(id, new PlayerSpawnedEvent(id, SPAWN));
+        verify(clients).broadcastExcept(id, new PlayerSpawnedEvent(id, new Pose(SPAWN, Direction.DOWN)));
     }
 
     @Test
@@ -99,7 +100,7 @@ class GameLoopTest {
 
         // assert
         verify(clients).broadcast(
-            new PlayerMovedEvent(id, SPAWN.adjacent(Direction.RIGHT), Direction.RIGHT));
+            new PlayerMovedEvent(id, new Pose(SPAWN.adjacent(Direction.RIGHT), Direction.RIGHT)));
     }
 
     @Test

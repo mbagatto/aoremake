@@ -6,6 +6,10 @@ import io.github.aoremake.shared.model.Position;
 import java.util.ArrayList;
 import java.util.List;
 
+/*
+ * Reglas del mundo: qué tiles se pueden ocupar, dónde aparece cada jugador
+ * y cómo se mueve.
+ */
 public class World {
     private final GameMap map;
     private final Position initialSpawn;

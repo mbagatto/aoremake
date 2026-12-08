@@ -47,7 +47,7 @@ public class GameLoop extends ConstantRateLoop implements CommandHandler {
                 for (PlayerSpawnedEvent visible : game.playersVisibleTo(id)) {
                     client.send(visible);
                 }
-                clients.broadcastExcept(id, new PlayerSpawnedEvent(id, welcome.position()));
+                clients.broadcastExcept(id, new PlayerSpawnedEvent(id, welcome.pose()));
                 knownPlayers.add(id);
             }
         }

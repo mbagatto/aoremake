@@ -3,6 +3,7 @@ package io.github.aoremake.server;
 import io.github.aoremake.server.world.GameMap;
 import io.github.aoremake.shared.model.Direction;
 import io.github.aoremake.shared.model.PlayerId;
+import io.github.aoremake.shared.model.Pose;
 import io.github.aoremake.shared.model.Position;
 import io.github.aoremake.shared.protocol.*;
 import org.junit.jupiter.api.AfterEach;
@@ -40,12 +41,12 @@ class ServerTest {
             EventReader events = new EventReader(new DataInputStream(socket.getInputStream()));
             ProtocolWriter commands = new ProtocolWriter(new DataOutputStream(socket.getOutputStream()));
 
-            assertThat(events.read()).isEqualTo(new WelcomeEvent(new PlayerId(1), SPAWN));
+            assertThat(events.read()).isEqualTo(new WelcomeEvent(new PlayerId(1), new Pose(SPAWN, Direction.DOWN)));
 
             commands.write(new MoveCommand(Direction.RIGHT));
 
             assertThat(events.read()).isEqualTo(
-                new PlayerMovedEvent(new PlayerId(1), SPAWN.adjacent(Direction.RIGHT), Direction.RIGHT));
+                new PlayerMovedEvent(new PlayerId(1), new Pose(SPAWN.adjacent(Direction.RIGHT), Direction.RIGHT)));
         }
     }
 }

@@ -5,7 +5,6 @@ import io.github.aoremake.server.world.PlayerNotFoundException;
 import io.github.aoremake.server.world.World;
 import io.github.aoremake.shared.model.Direction;
 import io.github.aoremake.shared.model.PlayerId;
-import io.github.aoremake.shared.model.Position;
 import io.github.aoremake.shared.protocol.PlayerLeftEvent;
 import io.github.aoremake.shared.protocol.PlayerMovedEvent;
 import io.github.aoremake.shared.protocol.PlayerSpawnedEvent;
@@ -13,6 +12,10 @@ import io.github.aoremake.shared.protocol.WelcomeEvent;
 
 import java.util.*;
 
+/*
+ * Lógica del juego sin hilos ni red: traduce conexiones, comandos y
+ * desconexiones en cambios del mundo y en los eventos que los describen.
+ */
 public class Game {
     private final World world;
     private final Map<PlayerId, Player> players = new LinkedHashMap<>();
@@ -23,9 +26,9 @@ public class Game {
 
     public WelcomeEvent connect(PlayerId id) {
         Player player = new Player();
-        Position position = world.spawn(player);
+        world.spawn(player);
         players.put(id, player);
-        return new WelcomeEvent(id, position);
+        return new WelcomeEvent(id, player.pose());
     }
 
     public List<PlayerSpawnedEvent> playersVisibleTo(PlayerId id) {
@@ -33,27 +36,30 @@ public class Game {
         for (Map.Entry<PlayerId, Player> entry : players.entrySet()) {
             PlayerId otherId = entry.getKey();
             if (!otherId.equals(id)) {
-                visible.add(new PlayerSpawnedEvent(otherId, entry.getValue().position()));
+                visible.add(new PlayerSpawnedEvent(otherId, entry.getValue().pose()));
             }
         }
         return visible;
     }
 
     public PlayerMovedEvent move(PlayerId id, Direction direction) {
-        Player player = players.get(id);
-        if (player == null) {
-            throw new PlayerNotFoundException("No hay jugador con id: " + id.id());
-        }
+        Player player = playerWith(id);
         world.move(player, direction);
-        return new PlayerMovedEvent(id, player.position(), player.facingDirection());
+        return new PlayerMovedEvent(id, player.pose());
     }
 
     public PlayerLeftEvent disconnect(PlayerId id) {
-        Player player = players.remove(id);
-        if (player == null) {
-            throw new PlayerNotFoundException("No hay jugador con id: " + id.id());
-        }
+        Player player = playerWith(id);
+        players.remove(id);
         world.removePlayer(player);
         return new PlayerLeftEvent(id);
+    }
+
+    private Player playerWith(PlayerId id) {
+        Player player = players.get(id);
+        if (player == null) {
+            throw new PlayerNotFoundException("No hay jugador con id: " + id);
+        }
+        return player;
     }
 }

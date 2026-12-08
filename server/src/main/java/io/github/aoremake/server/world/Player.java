@@ -1,23 +1,33 @@
 package io.github.aoremake.server.world;
 
 import io.github.aoremake.shared.model.Direction;
+import io.github.aoremake.shared.model.Pose;
 import io.github.aoremake.shared.model.Position;
 
 public class Player {
-    private Position position;
-    private Direction facing = Direction.DOWN;
+    private Pose pose;
 
-    public Position position() {
-        return position;
+    public Player() {
+        this.pose = new Pose(null, Direction.DOWN);
     }
 
-    public Direction facingDirection() { return facing; }
+    public Pose pose() {
+        return pose;
+    }
 
-    void placeAt(Position position) {
-        this.position = position;
+    public Position position() {
+        return pose.position();
+    }
+
+    public Direction facingDirection() {
+        return pose.facing();
+    }
+
+    void placeAt(Position destination) {
+        pose = new Pose(destination, pose.facing());
     }
 
     void face(Direction direction) {
-        facing = direction;
+        pose = new Pose(pose.position(), direction);
     }
 }
