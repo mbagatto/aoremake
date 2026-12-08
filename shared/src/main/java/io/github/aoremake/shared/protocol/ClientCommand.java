@@ -1,0 +1,9 @@
+package io.github.aoremake.shared.protocol;
+
+/*
+ * Mensaje que el cliente le manda al servidor. Cada comando sabe a qué
+ * método del handler corresponde.
+ */
+public interface ClientCommand extends Message {
+    void dispatchTo(CommandHandler handler, int playerId);
+}

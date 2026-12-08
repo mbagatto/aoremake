@@ -6,7 +6,10 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 
-public record MoveCommand(Direction direction) implements Message {
+/*
+ * ClientCommand: pide mover a su jugador un tile en una dirección.
+ */
+public record MoveCommand(Direction direction) implements ClientCommand {
 
     @Override
     public int opcode() {
@@ -15,17 +18,15 @@ public record MoveCommand(Direction direction) implements Message {
 
     @Override
     public void writeTo(DataOutputStream out) throws IOException {
-        out.writeByte(direction.code());
+        DirectionCodec.writeTo(out, direction);
+    }
+
+    @Override
+    public void dispatchTo(CommandHandler handler, int playerId) {
+        handler.onMove(playerId, this);
     }
 
     public static MoveCommand readFrom(DataInputStream in) throws IOException {
-        int code = in.readUnsignedByte();
-        Direction direction;
-        try {
-            direction = Direction.fromCode(code);
-        } catch (IllegalArgumentException e) {
-            throw new ProtocolException("Código de dirección desconocido: " + code, e);
-        }
-        return new MoveCommand(direction);
+        return new MoveCommand(DirectionCodec.readFrom(in));
     }
 }
