@@ -27,3 +27,7 @@ test {
   useJUnitPlatform()
   jvmArgs += "-javaagent:${configurations.mockitoAgent.asPath}"
 }
+
+run {
+  standardInput = System.in
+}
