@@ -7,6 +7,7 @@ import io.github.aoremake.shared.net.Sender;
 import io.github.aoremake.shared.protocol.Message;
 import io.github.aoremake.shared.protocol.ProtocolReader;
 import io.github.aoremake.shared.protocol.ProtocolWriter;
+import io.github.aoremake.shared.protocol.ServerEvent;
 
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
@@ -40,9 +41,9 @@ public class ClientHandler {
         receiver.start();
     }
 
-    public void send(Message message) {
+    public void send(ServerEvent event) {
         try {
-            outQueue.tryPush(message); // si la cola está llena, el mensaje se descarta
+            outQueue.tryPush(event); // si la cola está llena, el mensaje se descarta
         } catch (QueueClosedException ignored) {
             // el cliente ya se detuvo: el mensaje no le llega
         }

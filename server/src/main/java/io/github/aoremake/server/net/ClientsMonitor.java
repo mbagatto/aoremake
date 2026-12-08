@@ -1,8 +1,7 @@
 package io.github.aoremake.server.net;
 
 import io.github.aoremake.shared.protocol.Message;
-import io.github.aoremake.shared.protocol.PlayerLeftEvent;
-import io.github.aoremake.shared.protocol.PlayerSpawnedEvent;
+import io.github.aoremake.shared.protocol.ServerEvent;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -58,23 +57,23 @@ public class ClientsMonitor {
         }
     }
 
-    public void broadcast(Message message) {
+    public void broadcast(ServerEvent event) {
         lock.lock();
         try {
             for (ClientHandler c : clients) {
-                c.send(message);
+                c.send(event);
             }
         } finally {
             lock.unlock();
         }
     }
 
-    public void broadcastExcept(int playerId, Message message) {
+    public void broadcastExcept(int playerId, ServerEvent event) {
         lock.lock();
         try {
             for (ClientHandler c : clients) {
                 if (c.playerId() != playerId) {
-                    c.send(message);
+                    c.send(event);
                 }
             }
         } finally {
