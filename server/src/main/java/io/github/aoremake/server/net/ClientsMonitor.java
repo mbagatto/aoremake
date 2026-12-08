@@ -1,5 +1,7 @@
 package io.github.aoremake.server.net;
 
+import io.github.aoremake.shared.protocol.PlayerLeftEvent;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.locks.ReentrantLock;
@@ -49,6 +51,17 @@ public class ClientsMonitor {
             List<ClientHandler> removed = new ArrayList<>(clients);
             clients.clear();
             return removed;
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    public void broadcast(PlayerLeftEvent event) {
+        lock.lock();
+        try {
+            for (ClientHandler c : clients) {
+                c.send(event);
+            }
         } finally {
             lock.unlock();
         }
