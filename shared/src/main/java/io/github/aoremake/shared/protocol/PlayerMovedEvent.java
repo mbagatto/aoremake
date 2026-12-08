@@ -1,6 +1,7 @@
 package io.github.aoremake.shared.protocol;
 
 import io.github.aoremake.shared.model.Direction;
+import io.github.aoremake.shared.model.PlayerId;
 import io.github.aoremake.shared.model.Position;
 
 import java.io.DataInputStream;
@@ -10,7 +11,7 @@ import java.io.IOException;
 /*
  * ServerEvent: un jugador quedó en esta posición mirando hacia esta dirección.
  */
-public record PlayerMovedEvent(int playerId, Position position, Direction direction) implements ServerEvent {
+public record PlayerMovedEvent(PlayerId id, Position position, Direction direction) implements ServerEvent {
 
     @Override
     public int opcode() {
@@ -19,15 +20,15 @@ public record PlayerMovedEvent(int playerId, Position position, Direction direct
 
     @Override
     public void writeTo(DataOutputStream out) throws IOException {
-        out.writeInt(playerId);
+        id.writeTo(out);
         position.writeTo(out);
         DirectionCodec.writeTo(out, direction);
     }
 
     public static PlayerMovedEvent readFrom(DataInputStream in) throws IOException {
-        int playerId = in.readInt();
+        PlayerId id = PlayerId.readFrom(in);
         Position position = Position.readFrom(in);
         Direction direction = DirectionCodec.readFrom(in);
-        return new PlayerMovedEvent(playerId, position, direction);
+        return new PlayerMovedEvent(id, position, direction);
     }
 }

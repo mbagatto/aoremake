@@ -1,5 +1,6 @@
 package io.github.aoremake.server.net;
 
+import io.github.aoremake.shared.model.PlayerId;
 import io.github.aoremake.shared.model.Position;
 import io.github.aoremake.shared.protocol.PlayerLeftEvent;
 import io.github.aoremake.shared.protocol.PlayerSpawnedEvent;
@@ -91,7 +92,7 @@ class ClientsMonitorTest {
         ClientHandler otherClient = mock(ClientHandler.class);
         monitor.add(aClient);
         monitor.add(otherClient);
-        PlayerLeftEvent event = new PlayerLeftEvent(3);
+        PlayerLeftEvent event = new PlayerLeftEvent(new PlayerId(3));
 
         // act
         monitor.broadcast(event);
@@ -105,15 +106,15 @@ class ClientsMonitorTest {
     void broadcastExceptSendsTheMessageToEveryClientButTheExcludedOne() {
         // arrange
         ClientHandler excluded = mock(ClientHandler.class);
-        when(excluded.playerId()).thenReturn(1);
+        when(excluded.playerId()).thenReturn(new PlayerId(1));
         ClientHandler other = mock(ClientHandler.class);
-        when(other.playerId()).thenReturn(2);
+        when(other.playerId()).thenReturn(new PlayerId(2));
         monitor.add(excluded);
         monitor.add(other);
-        PlayerSpawnedEvent event = new PlayerSpawnedEvent(1, new Position(5, 5));
+        PlayerSpawnedEvent event = new PlayerSpawnedEvent(new PlayerId(1), new Position(5, 5));
 
         // act
-        monitor.broadcastExcept(1, event);
+        monitor.broadcastExcept(new PlayerId(1), event);
 
         // assert
         verify(other).send(event);

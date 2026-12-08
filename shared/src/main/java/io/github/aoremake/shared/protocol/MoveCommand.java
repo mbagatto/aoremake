@@ -1,6 +1,7 @@
 package io.github.aoremake.shared.protocol;
 
 import io.github.aoremake.shared.model.Direction;
+import io.github.aoremake.shared.model.PlayerId;
 
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
@@ -22,8 +23,8 @@ public record MoveCommand(Direction direction) implements ClientCommand {
     }
 
     @Override
-    public void dispatchTo(CommandHandler handler, int playerId) {
-        handler.onMove(playerId, this);
+    public void dispatchTo(CommandHandler handler, PlayerId id) {
+        handler.onMove(id, this);
     }
 
     public static MoveCommand readFrom(DataInputStream in) throws IOException {

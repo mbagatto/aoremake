@@ -1,6 +1,7 @@
 package io.github.aoremake.server.net;
 
 import io.github.aoremake.shared.concurrent.Worker;
+import io.github.aoremake.shared.model.PlayerId;
 
 import java.io.IOException;
 import java.net.ServerSocket;
@@ -26,7 +27,7 @@ public class Acceptor extends Worker {
             while (shouldKeepRunning()) {
                 Socket peer = listener.accept();
                 try {
-                    ClientHandler client = new ClientHandler(peer, nextPlayerId++);
+                    ClientHandler client = new ClientHandler(peer, new PlayerId(nextPlayerId++));
                     client.start();
                     reap();
                     clients.add(client);

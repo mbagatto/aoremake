@@ -3,6 +3,7 @@ package io.github.aoremake.server.game;
 import io.github.aoremake.server.net.ClientHandler;
 import io.github.aoremake.server.net.ClientsMonitor;
 import io.github.aoremake.shared.concurrent.Worker;
+import io.github.aoremake.shared.model.PlayerId;
 import io.github.aoremake.shared.protocol.*;
 
 import java.util.HashSet;
@@ -17,7 +18,7 @@ import java.util.Set;
 public class GameLoop extends Worker implements CommandHandler {
     private final ClientsMonitor clients;
     private final Game game;
-    private final Set<Integer> knownPlayers = new HashSet<>();
+    private final Set<PlayerId> knownPlayers = new HashSet<>();
 
     public GameLoop(ClientsMonitor clients, Game game) {
         this.clients = clients;
@@ -33,8 +34,8 @@ public class GameLoop extends Worker implements CommandHandler {
     }
 
     @Override
-    public void onMove(int playerId, MoveCommand move) {
-        clients.broadcast(game.move(playerId, move.direction()));
+    public void onMove(PlayerId id, MoveCommand move) {
+        clients.broadcast(game.move(id, move.direction()));
     }
 
     void tick() {
@@ -45,7 +46,7 @@ public class GameLoop extends Worker implements CommandHandler {
 
     private void acceptNewPlayers(List<ClientHandler> snapshot) {
         for (ClientHandler client : snapshot) {
-            int id = client.playerId();
+            PlayerId id = client.playerId();
             if (client.isAlive() && !knownPlayers.contains(id)) {
                 WelcomeEvent welcome = game.connect(id);
                 client.send(welcome);
@@ -60,7 +61,7 @@ public class GameLoop extends Worker implements CommandHandler {
 
     private void processMessages(List<ClientHandler> snapshot) {
         for (ClientHandler client : snapshot) {
-            int id = client.playerId();
+            PlayerId id = client.playerId();
             if (knownPlayers.contains(id)) {
                 Optional<ClientCommand> command = client.tryReceive();
                 while (command.isPresent()) {

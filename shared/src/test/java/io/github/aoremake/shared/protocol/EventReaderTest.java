@@ -1,6 +1,7 @@
 package io.github.aoremake.shared.protocol;
 
 import io.github.aoremake.shared.model.Direction;
+import io.github.aoremake.shared.model.PlayerId;
 import io.github.aoremake.shared.model.Position;
 import org.junit.jupiter.api.Test;
 
@@ -28,7 +29,7 @@ class EventReaderTest {
     @Test
     void playerMovedEventSurvivesTheRoundTrip() throws IOException {
         // arrange
-        PlayerMovedEvent event = new PlayerMovedEvent(7, new Position(3, 5), Direction.RIGHT);
+        PlayerMovedEvent event = new PlayerMovedEvent(new PlayerId(7), new Position(3, 5), Direction.RIGHT);
 
         // act&assert
         assertThat(roundTrip(event)).isEqualTo(event);
@@ -37,7 +38,7 @@ class EventReaderTest {
     @Test
     void playerMovedEventWritesTheCorrectBytes() throws IOException {
         // arrange
-        PlayerMovedEvent event = new PlayerMovedEvent(7, new Position(3, 5), Direction.LEFT);
+        PlayerMovedEvent event = new PlayerMovedEvent(new PlayerId(7), new Position(3, 5), Direction.LEFT);
 
         // act&assert
         assertThat(ProtocolBytes.bytesOf(event)).isEqualTo(new byte[] {(byte) 0x81, 0, 0, 0, 7, 0, 3, 0, 5, 3});
@@ -62,7 +63,7 @@ class EventReaderTest {
     @Test
     void welcomeEventSurvivesTheRoundTrip() throws IOException {
         // arrange
-        WelcomeEvent event = new WelcomeEvent(8, new Position(5, 5));
+        WelcomeEvent event = new WelcomeEvent(new PlayerId(8), new Position(5, 5));
 
         // act&assert
         assertThat(roundTrip(event)).isEqualTo(event);
@@ -71,7 +72,7 @@ class EventReaderTest {
     @Test
     void welcomeEventWritesTheCorrectBytes() throws IOException {
         // arrange
-        WelcomeEvent event = new WelcomeEvent(8, new Position(3, 2));
+        WelcomeEvent event = new WelcomeEvent(new PlayerId(8), new Position(3, 2));
 
         // act&assert
         assertThat(ProtocolBytes.bytesOf(event)).isEqualTo(new byte[] {(byte) 0x80, 0, 0, 0, 8, 0, 3, 0, 2});
@@ -80,7 +81,7 @@ class EventReaderTest {
     @Test
     void playerSpawnedEventSurvivesTheRoundTrip() throws IOException {
         // arrange
-        PlayerSpawnedEvent event = new PlayerSpawnedEvent(5, new Position(4, 6));
+        PlayerSpawnedEvent event = new PlayerSpawnedEvent(new PlayerId(5), new Position(4, 6));
 
         // act&assert
         assertThat(roundTrip(event)).isEqualTo(event);
@@ -89,7 +90,7 @@ class EventReaderTest {
     @Test
     void playerSpawnedEventWritesTheCorrectBytes() throws IOException {
         // arrange
-        PlayerSpawnedEvent event = new PlayerSpawnedEvent(5, new Position(6, 4));
+        PlayerSpawnedEvent event = new PlayerSpawnedEvent(new PlayerId(5), new Position(6, 4));
 
         // act&assert
         assertThat(ProtocolBytes.bytesOf(event)).isEqualTo(new byte[] {(byte) 0x82, 0, 0, 0, 5, 0, 6, 0, 4});
@@ -98,7 +99,7 @@ class EventReaderTest {
     @Test
     void playerLeftEventSurvivesTheRoundTrip() throws IOException {
         // arrange
-        PlayerLeftEvent event = new PlayerLeftEvent(10);
+        PlayerLeftEvent event = new PlayerLeftEvent(new PlayerId(10));
 
         // act&assert
         assertThat(roundTrip(event)).isEqualTo(event);
@@ -107,7 +108,7 @@ class EventReaderTest {
     @Test
     void playerLeftEventWritesTheCorrectBytes() throws IOException {
         // arrange
-        PlayerLeftEvent event = new PlayerLeftEvent(10);
+        PlayerLeftEvent event = new PlayerLeftEvent(new PlayerId(10));
 
         // act&assert
         assertThat(ProtocolBytes.bytesOf(event)).isEqualTo(new byte[] {(byte) 0x83, 0, 0, 0, 10});

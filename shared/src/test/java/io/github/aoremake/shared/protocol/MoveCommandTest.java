@@ -1,6 +1,7 @@
 package io.github.aoremake.shared.protocol;
 
 import io.github.aoremake.shared.model.Direction;
+import io.github.aoremake.shared.model.PlayerId;
 import org.junit.jupiter.api.Test;
 
 import static org.mockito.Mockito.mock;
@@ -15,9 +16,9 @@ class MoveCommandTest {
         MoveCommand move = new MoveCommand(Direction.UP);
 
         // act
-        move.dispatchTo(handler, 7);
+        move.dispatchTo(handler, new PlayerId(7));
 
         // assert
-        verify(handler).onMove(7, move);
+        verify(handler).onMove(new PlayerId(7), move);
     }
 }

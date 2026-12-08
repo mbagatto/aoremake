@@ -1,6 +1,6 @@
 package io.github.aoremake.server.net;
 
-import io.github.aoremake.shared.protocol.Message;
+import io.github.aoremake.shared.model.PlayerId;
 import io.github.aoremake.shared.protocol.ServerEvent;
 
 import java.util.ArrayList;
@@ -68,11 +68,11 @@ public class ClientsMonitor {
         }
     }
 
-    public void broadcastExcept(int playerId, ServerEvent event) {
+    public void broadcastExcept(PlayerId id, ServerEvent event) {
         lock.lock();
         try {
             for (ClientHandler c : clients) {
-                if (c.playerId() != playerId) {
+                if (!c.playerId().equals(id)) {
                     c.send(event);
                 }
             }

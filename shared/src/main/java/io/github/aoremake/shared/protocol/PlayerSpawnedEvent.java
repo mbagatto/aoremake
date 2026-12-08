@@ -1,12 +1,13 @@
 package io.github.aoremake.shared.protocol;
 
+import io.github.aoremake.shared.model.PlayerId;
 import io.github.aoremake.shared.model.Position;
 
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 
-public record PlayerSpawnedEvent(int playerId, Position position) implements ServerEvent {
+public record PlayerSpawnedEvent(PlayerId id, Position position) implements ServerEvent {
 
     @Override
     public int opcode() {
@@ -15,11 +16,11 @@ public record PlayerSpawnedEvent(int playerId, Position position) implements Ser
 
     @Override
     public void writeTo(DataOutputStream out) throws IOException {
-        out.writeInt(playerId);
+        id.writeTo(out);
         position.writeTo(out);
     }
 
     public static PlayerSpawnedEvent readFrom(DataInputStream in) throws IOException {
-        return new PlayerSpawnedEvent(in.readInt(), Position.readFrom(in));
+        return new PlayerSpawnedEvent(PlayerId.readFrom(in), Position.readFrom(in));
     }
 }
