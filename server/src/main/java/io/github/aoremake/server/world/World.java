@@ -53,7 +53,12 @@ public class World {
         throw new InvalidPositionException("No hay lugar libre a la derecha de " + initialSpawn);
     }
 
-    // private methods
+    public void removePlayer(Player player) {
+        if (!players.remove(player)) {
+            throw new PlayerNotFoundException("El jugador no se encuentra en el mundo");
+        }
+    }
+
     private boolean isOccupied(Position position) {
         for (Player player : players) {
             if (position.equals(player.position())) {
@@ -65,11 +70,5 @@ public class World {
 
     private boolean isFree(Position position) {
         return !isOccupied(position) && map.isWalkable(position);
-    }
-
-    public void removePlayer(Player player) {
-        if (!players.remove(player)) {
-            throw new PlayerNotFoundException("El jugador no se encuentra en el mundo");
-        }
     }
 }

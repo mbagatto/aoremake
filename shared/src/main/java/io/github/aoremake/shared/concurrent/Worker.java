@@ -47,7 +47,6 @@ public abstract class Worker {
 
     protected abstract void run();
 
-    // private methods
     private void runAndMarkDead() {
         try {
             run();

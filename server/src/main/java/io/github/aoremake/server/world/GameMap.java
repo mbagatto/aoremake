@@ -25,7 +25,6 @@ public class GameMap {
         return false;
     }
 
-    // package-private methods
     boolean contains(Position position) {
         return 0 <= position.y()
             && position.y() < height()
@@ -33,7 +32,6 @@ public class GameMap {
             && position.x() < width();
     }
 
-    // private methods
     private int width() {
         return blocked[0].length;
     }
