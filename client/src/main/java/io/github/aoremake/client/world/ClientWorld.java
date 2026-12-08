@@ -1,9 +1,7 @@
 package io.github.aoremake.client.world;
 
-import io.github.aoremake.shared.model.Direction;
 import io.github.aoremake.shared.model.PlayerId;
 import io.github.aoremake.shared.model.Pose;
-import io.github.aoremake.shared.model.Position;
 import io.github.aoremake.shared.protocol.*;
 
 import java.util.HashMap;
@@ -25,26 +23,26 @@ public class ClientWorld implements EventHandler {
 
     @Override
     public void onPlayerMoved(PlayerMovedEvent moved) {
-        players.put(moved.id(), moved.pose());
+        players.replace(moved.id(), moved.pose());
     }
 
     @Override
     public void onPlayerSpawned(PlayerSpawnedEvent spawned) {
-
+        players.put(spawned.id(), spawned.pose());
     }
 
     @Override
     public void onPlayerLeft(PlayerLeftEvent left) {
-
+        players.remove(left.id());
     }
 
-    public Position positionOf(PlayerId id) {
-        return players.get(id).position();
-    }
-
-    public Direction facingOf(PlayerId id) {
-        return players.get(id).facing();
+    public Pose poseOf(PlayerId id) {
+        return players.get(id);
     }
 
     public PlayerId myId() { return myId; }
+
+    public Map<PlayerId, Pose> players() {
+        return Map.copyOf(players);
+    }
 }
