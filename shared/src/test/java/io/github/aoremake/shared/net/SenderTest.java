@@ -28,7 +28,7 @@ class SenderTest {
         queue.close();
 
         ProtocolWriter writer = mock(ProtocolWriter.class);
-        Sender sender = new Sender(writer, queue);
+        Sender<Message> sender = new Sender<>(writer, queue);
 
         // act
         sender.start();
@@ -47,7 +47,7 @@ class SenderTest {
         // arrange
         Queue<Message> queue = new Queue<>(5);
         ProtocolWriter writer = mock(ProtocolWriter.class);
-        Sender sender = new Sender(writer, queue);
+        Sender<Message> sender = new Sender<>(writer, queue);
         Message message = new MoveCommand(Direction.RIGHT);
         sender.start();
         queue.push(message);

@@ -2,10 +2,7 @@ package io.github.aoremake.shared.net;
 
 import io.github.aoremake.shared.concurrent.Queue;
 import io.github.aoremake.shared.model.Direction;
-import io.github.aoremake.shared.protocol.Message;
-import io.github.aoremake.shared.protocol.MoveCommand;
-import io.github.aoremake.shared.protocol.ProtocolException;
-import io.github.aoremake.shared.protocol.ProtocolReader;
+import io.github.aoremake.shared.protocol.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
@@ -23,11 +20,11 @@ class ReceiverTest {
         Message first = new MoveCommand(Direction.UP);
         Message second = new MoveCommand(Direction.LEFT);
         Queue<Message> queue = new Queue<>(5);
-        ProtocolReader reader = mock(ProtocolReader.class);
+        MessageReader<Message> reader = mock();
         when(reader.read())
             .thenReturn(first, second)
             .thenThrow(new EOFException());
-        Receiver receiver = new Receiver(reader, queue);
+        Receiver<Message> receiver = new Receiver<>(reader, queue);
 
         // act
         receiver.start();
@@ -45,9 +42,9 @@ class ReceiverTest {
     void invalidDataStopsTheReceiver() throws IOException {
         // arrange
         Queue<Message> queue = new Queue<>(5);
-        ProtocolReader reader = mock(ProtocolReader.class);
+        MessageReader<Message> reader = mock();
         when(reader.read()).thenThrow(new ProtocolException("Opcode desconocido"));
-        Receiver receiver = new Receiver(reader, queue);
+        Receiver<Message> receiver = new Receiver<>(reader, queue);
 
         // act
         receiver.start();
