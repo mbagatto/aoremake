@@ -10,7 +10,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class WorldTest {
     private static final Position SPAWN = new Position(5, 5);
-    private final World world = new World(new GameMap(10, 10, SPAWN));
+    private final World world = new World(new GameMap(new MapSize(10, 10), SPAWN));
 
     @Test
     void spawnPlacesThePlayerAtTheSpawnWhenItIsFree() {
@@ -42,7 +42,7 @@ class WorldTest {
     void spawnThrowsWhenThereIsNoFreeTileToTheRight() {
         // arrange
         Position spawn = new Position(4, 4);
-        World smallWorld = new World(new GameMap(5, 5, spawn));
+        World smallWorld = new World(new GameMap(new MapSize(5, 5), spawn));
         smallWorld.spawn(new Player());
 
         // act&assert

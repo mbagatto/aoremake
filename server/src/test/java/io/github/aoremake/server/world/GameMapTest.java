@@ -16,7 +16,7 @@ class GameMapTest {
     })
     void creatingAMapWithInvalidSizeThrowsInvalidMapException(int width, int height) {
         // act&assert
-        assertThatThrownBy(() -> new GameMap(width, height, new Position(3, 2)))
+        assertThatThrownBy(() -> new GameMap(new MapSize(width, height), new Position(3, 2)))
             .isInstanceOf(InvalidMapException.class);
     }
 }

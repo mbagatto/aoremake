@@ -2,16 +2,19 @@ package io.github.aoremake.server.world;
 
 import io.github.aoremake.shared.model.Position;
 
+/*
+ * Mapa del servidor: su tamaño, qué tiles están bloqueados y dónde
+ * aparecen los jugadores. Se arma desde el archivo de Tiled.
+ */
 public class GameMap {
-    private final boolean[][] blocked;
+    private final MapSize size;
     private final Position spawn;
+    private final boolean[][] blocked;
 
-    public GameMap(int width, int height, Position spawn) {
-        if (width <= 0 || height <= 0) {
-            throw new InvalidMapException("Mapa inválido");
-        }
-        blocked = new boolean[height][width];
+    public GameMap(MapSize size, Position spawn) {
+        this.size = size;
         this.spawn = spawn;
+        blocked = new boolean[size.height()][size.width()];
     }
 
     public Position spawn() { return spawn; }
@@ -23,24 +26,10 @@ public class GameMap {
     }
 
     public boolean isWalkable(Position position) {
-        if (contains(position)) {
-            return !blocked[position.y()][position.x()];
-        }
-        return false;
+        return contains(position) && !blocked[position.y()][position.x()];
     }
 
     boolean contains(Position position) {
-        return 0 <= position.y()
-            && position.y() < height()
-            && 0 <= position.x()
-            && position.x() < width();
-    }
-
-    private int width() {
-        return blocked[0].length;
-    }
-
-    private int height() {
-        return blocked.length;
+        return size.contains(position);
     }
 }

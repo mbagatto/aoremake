@@ -17,7 +17,7 @@ class MovementTest {
 
     @BeforeEach
     void setUp() {
-        map = new GameMap(5, 5, new Position(3, 2));
+        map = new GameMap(new MapSize(5, 5), new Position(3, 2));
         world = new World(map);
         player = new Player();
     }

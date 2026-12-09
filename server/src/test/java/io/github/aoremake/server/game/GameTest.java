@@ -1,6 +1,7 @@
 package io.github.aoremake.server.game;
 
 import io.github.aoremake.server.world.GameMap;
+import io.github.aoremake.server.world.MapSize;
 import io.github.aoremake.server.world.PlayerNotFoundException;
 import io.github.aoremake.server.world.World;
 import io.github.aoremake.shared.model.Direction;
@@ -20,7 +21,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class GameTest {
     private static final Position SPAWN = new Position(5, 5);
-    private final Game game = new Game(new World(new GameMap(10, 10, SPAWN)));
+    private final Game game = new Game(new World(new GameMap(new MapSize(10, 10), SPAWN)));
 
     @Test
     void connectReturnsWelcomeWithTheIdAndTheSpawnPosition() {
@@ -59,7 +60,7 @@ class GameTest {
     @Test
     void moveDoesNotChangeThePositionButChangeTheDirectionWhenTheDestinationIsBlocked() {
         // arrange
-        GameMap map = new GameMap(10, 10, SPAWN);
+        GameMap map = new GameMap(new MapSize(10, 10), SPAWN);
         map.block(SPAWN.adjacent(Direction.RIGHT));
         Game game = new Game(new World(map));
         game.connect(new PlayerId(1));

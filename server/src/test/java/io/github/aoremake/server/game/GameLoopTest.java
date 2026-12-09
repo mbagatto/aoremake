@@ -3,6 +3,7 @@ package io.github.aoremake.server.game;
 import io.github.aoremake.server.net.ClientHandler;
 import io.github.aoremake.server.net.ClientsMonitor;
 import io.github.aoremake.server.world.GameMap;
+import io.github.aoremake.server.world.MapSize;
 import io.github.aoremake.server.world.World;
 import io.github.aoremake.shared.model.Direction;
 import io.github.aoremake.shared.model.PlayerId;
@@ -20,7 +21,7 @@ class GameLoopTest {
     private static final Position SPAWN = new Position(5, 5);
 
     private final ClientsMonitor clients = mock(ClientsMonitor.class);
-    private final Game game = new Game(new World(new GameMap(10, 10, SPAWN)));
+    private final Game game = new Game(new World(new GameMap(new MapSize(10, 10), SPAWN)));
     private final GameLoop loop = new GameLoop(clients, game);
 
     @Test
@@ -140,7 +141,7 @@ class GameLoopTest {
         // arrange
         ClientsMonitor clients = mock(ClientsMonitor.class);
         Position onlyTile = new Position(0, 0);
-        GameLoop tinyLoop = new GameLoop(clients, new Game(new World(new GameMap(1, 1, onlyTile))));
+        GameLoop tinyLoop = new GameLoop(clients, new Game(new World(new GameMap(new MapSize(1, 1), onlyTile))));
         ClientHandler first = aliveClient(new PlayerId(1));
         ClientHandler second = aliveClient(new PlayerId(2));
         when(clients.snapshot()).thenReturn(List.of(first, second));

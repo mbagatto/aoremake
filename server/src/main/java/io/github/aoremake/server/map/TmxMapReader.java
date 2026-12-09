@@ -2,6 +2,7 @@ package io.github.aoremake.server.map;
 
 import io.github.aoremake.server.world.GameMap;
 import io.github.aoremake.server.world.InvalidMapException;
+import io.github.aoremake.server.world.MapSize;
 import io.github.aoremake.shared.model.Position;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -32,7 +33,7 @@ public class TmxMapReader {
             int width = Integer.parseInt(mapElement.getAttribute("width"));
             int height = Integer.parseInt(mapElement.getAttribute("height"));
             Position spawn = readSpawn(mapElement);
-            GameMap map = new GameMap(width, height, spawn);
+            GameMap map = new GameMap(new MapSize(width, height), spawn);
 
             NodeList layers = mapElement.getElementsByTagName("layer");
             for (int i = 0; i < layers.getLength(); i++) {
