@@ -4,13 +4,17 @@ import io.github.aoremake.shared.model.Position;
 
 public class GameMap {
     private final boolean[][] blocked;
+    private final Position spawn;
 
-    public GameMap(int width, int height) {
+    public GameMap(int width, int height, Position spawn) {
         if (width <= 0 || height <= 0) {
             throw new InvalidMapException("Mapa inválido");
         }
         blocked = new boolean[height][width];
+        this.spawn = spawn;
     }
+
+    public Position spawn() { return spawn; }
 
     public void block(Position position) {
         if (contains(position)) {

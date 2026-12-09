@@ -21,7 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Timeout(value = 5, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
 class ServerTest {
     private static final Position SPAWN = new Position(5, 5);
-    private final Server server = new Server(new GameMap(10, 10), 0);
+    private final Server server = new Server(new GameMap(10, 10, SPAWN), 0);
 
     ServerTest() throws IOException {}
 

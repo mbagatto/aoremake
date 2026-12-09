@@ -12,12 +12,10 @@ import java.util.List;
  */
 public class World {
     private final GameMap map;
-    private final Position initialSpawn;
     private final List<Player> players = new ArrayList<>();
 
-    public World(GameMap map, Position initialSpawn) {
+    public World(GameMap map) {
         this.map = map;
-        this.initialSpawn = initialSpawn;
     }
 
     public void addPlayer(Player player, Position position) {
@@ -46,15 +44,15 @@ public class World {
     }
 
     public Position spawn(Player player) {
-        Position position = initialSpawn;
-        while (map.contains(position)) {
-            if (isFree(position)) {
-                addPlayer(player, position);
-                return position;
+        Position spawn = map.spawn();
+        while (map.contains(spawn)) {
+            if (isFree(spawn)) {
+                addPlayer(player, spawn);
+                return spawn;
             }
-            position = position.adjacent(Direction.RIGHT);
+            spawn = spawn.adjacent(Direction.RIGHT);
         }
-        throw new InvalidPositionException("No hay lugar libre a la derecha de " + initialSpawn);
+        throw new InvalidPositionException("No hay lugar libre a la derecha de " + map.spawn());
     }
 
     public void removePlayer(Player player) {

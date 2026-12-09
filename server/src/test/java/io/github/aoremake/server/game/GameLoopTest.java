@@ -20,7 +20,7 @@ class GameLoopTest {
     private static final Position SPAWN = new Position(5, 5);
 
     private final ClientsMonitor clients = mock(ClientsMonitor.class);
-    private final Game game = new Game(new World(new GameMap(10, 10), SPAWN));
+    private final Game game = new Game(new World(new GameMap(10, 10, SPAWN)));
     private final GameLoop loop = new GameLoop(clients, game);
 
     @Test

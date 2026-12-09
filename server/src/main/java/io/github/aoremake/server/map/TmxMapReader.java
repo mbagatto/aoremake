@@ -16,8 +16,43 @@ import javax.xml.parsers.ParserConfigurationException;
 import java.io.IOException;
 import java.io.StringReader;
 
+/*
+ * Lee un mapa de Tiled (.tmx): su tamaño, las colisiones
+ * y el punto de aparición de la capa "spawn". Rechaza mapas inconsistentes.
+ */
 public class TmxMapReader {
     private static final ErrorHandler ERROR_HANDLER = new SilentXmlErrorHandler();
+
+    public GameMap read(String tmx) {
+        try {
+            DocumentBuilder parser = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+            parser.setErrorHandler(ERROR_HANDLER);
+            Document doc = parser.parse(new InputSource(new StringReader(tmx)));
+            Element mapElement = doc.getDocumentElement();
+            int width = Integer.parseInt(mapElement.getAttribute("width"));
+            int height = Integer.parseInt(mapElement.getAttribute("height"));
+            Position spawn = readSpawn(mapElement);
+            GameMap map = new GameMap(width, height, spawn);
+
+            NodeList layers = mapElement.getElementsByTagName("layer");
+            for (int i = 0; i < layers.getLength(); i++) {
+                Element layer = (Element) layers.item(i);
+                if (!"collision".equals(layer.getAttribute("name"))) {
+                    continue;
+                }
+                String collisionData = layer.getElementsByTagName("data").item(0).getTextContent();
+                blockPositions(map, collisionData, width, height);
+            }
+
+            if (!map.isWalkable(spawn)) {
+                throw new InvalidMapException("El spawn está fuera del mapa o en un tile bloqueado: " + spawn);
+            }
+
+            return map;
+        } catch (ParserConfigurationException | IOException | SAXException | NumberFormatException e) {
+            throw new InvalidMapException("Mapa inválido: no se pudo leer el archivo .tmx", e);
+        }
+    }
 
     private void blockPositions(GameMap map, String collisionData, int width, int height) {
         String[] rows = collisionData.trim().split("\n");
@@ -39,27 +74,34 @@ public class TmxMapReader {
         }
     }
 
-    public GameMap read(String tmx) {
-        try {
-            DocumentBuilder parser = DocumentBuilderFactory.newInstance().newDocumentBuilder();
-            parser.setErrorHandler(ERROR_HANDLER);
-            Document doc = parser.parse(new InputSource(new StringReader(tmx)));
-            Element mapElement = doc.getDocumentElement();
-            int width = Integer.parseInt(mapElement.getAttribute("width"));
-            int height = Integer.parseInt(mapElement.getAttribute("height"));
-            GameMap map = new GameMap(width, height);
+    private Position readSpawn(Element root) {
+        int tileWidth = Integer.parseInt(root.getAttribute("tilewidth"));
+        int tileHeight = Integer.parseInt(root.getAttribute("tileheight"));
+        Element spawn = findSpawnObject(root);
+        double x = parseCoordinate(spawn, "x");
+        double y = parseCoordinate(spawn, "y");
+        return new Position((int) Math.floor(x / tileWidth), (int) Math.floor(y / tileHeight));
+    }
 
-            NodeList layers = mapElement.getElementsByTagName("layer");
-            for (int i = 0; i < layers.getLength(); i ++) {
-                Element layer = (Element) layers.item(i);
-                if (!"collision".equals(layer.getAttribute("name"))) { continue; }
-                String collisionData = layer.getElementsByTagName("data").item(0).getTextContent();
-                blockPositions(map, collisionData, width, height);
+    private Element findSpawnObject(Element root) {
+        NodeList groups = root.getElementsByTagName("objectgroup");
+        for (int i = 0; i < groups.getLength(); i++) {
+            Element group = (Element) groups.item(i);
+            if ("spawn".equals(group.getAttribute("name"))) {
+                NodeList objects = group.getElementsByTagName("object");
+                if (objects.getLength() > 0) {
+                    return (Element) objects.item(0);
+                }
             }
+        }
+        throw new InvalidMapException("El mapa no tiene un punto de spawn");
+    }
 
-            return map;
-        } catch (ParserConfigurationException | IOException | SAXException | NumberFormatException e) {
-            throw new InvalidMapException("Mapa inválido: no se pudo leer el archivo .tmx", e);
+    private double parseCoordinate(Element element, String attribute) {
+        try {
+            return Double.parseDouble(element.getAttribute(attribute));
+        } catch (NumberFormatException e) {
+            throw new InvalidMapException("Coordenada inválida en el spawn: " + attribute, e);
         }
     }
 }
