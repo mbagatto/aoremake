@@ -17,7 +17,7 @@ public class GameScreen extends ScreenAdapter {
 
     public GameScreen(ServerConnection connection) {
         this.connection = connection;
-        this.worldRenderer = new WorldRenderer(world, "maps/map.tmx");
+        this.worldRenderer = new WorldRenderer(world, "maps/rhel.tmx");
         this.input = new InputController(connection);
     }
 
