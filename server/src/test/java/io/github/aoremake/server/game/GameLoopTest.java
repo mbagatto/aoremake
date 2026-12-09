@@ -135,6 +135,25 @@ class GameLoopTest {
         verify(clients).broadcast(new PlayerLeftEvent(id));
     }
 
+    @Test
+    void aClientThatCannotSpawnIsDisconnectedAndTheOthersStillPlay() {
+        // arrange
+        ClientsMonitor clients = mock(ClientsMonitor.class);
+        Position onlyTile = new Position(0, 0);
+        GameLoop tinyLoop = new GameLoop(clients, new Game(new World(new GameMap(1, 1, onlyTile))));
+        ClientHandler first = aliveClient(new PlayerId(1));
+        ClientHandler second = aliveClient(new PlayerId(2));
+        when(clients.snapshot()).thenReturn(List.of(first, second));
+
+        // act
+        tinyLoop.tick();
+
+        // assert
+        verify(first).send(new WelcomeEvent(new PlayerId(1), new Pose(onlyTile, Direction.DOWN)));
+        verify(second).stop();
+        verify(second, never()).send(any());
+    }
+
     private ClientHandler aliveClient(PlayerId id) {
         ClientHandler client = mock(ClientHandler.class);
         when(client.playerId()).thenReturn(id);

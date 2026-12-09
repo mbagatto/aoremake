@@ -2,6 +2,7 @@ package io.github.aoremake.server.game;
 
 import io.github.aoremake.server.net.ClientHandler;
 import io.github.aoremake.server.net.ClientsMonitor;
+import io.github.aoremake.server.world.GameException;
 import io.github.aoremake.shared.model.PlayerId;
 import io.github.aoremake.shared.protocol.*;
 
@@ -41,16 +42,26 @@ public class GameLoop extends ConstantRateLoop implements CommandHandler {
     private void acceptNewPlayers(List<ClientHandler> snapshot) {
         for (ClientHandler client : snapshot) {
             PlayerId id = client.playerId();
-            if (client.isAlive() && !knownPlayers.contains(id)) {
-                WelcomeEvent welcome = game.connect(id);
-                client.send(welcome);
-                for (PlayerSpawnedEvent visible : game.playersVisibleTo(id)) {
-                    client.send(visible);
-                }
-                clients.broadcastExcept(id, new PlayerSpawnedEvent(id, welcome.pose()));
+            if (!client.isAlive() || knownPlayers.contains(id)) {
+                continue;
+            }
+            try {
+                welcome(client, id);
                 knownPlayers.add(id);
+            } catch (GameException e) {
+                System.err.println("No se pudo conectar al jugador " + id + ": " + e.getMessage());
+                client.stop();
             }
         }
+    }
+
+    private void welcome(ClientHandler client, PlayerId id) {
+        WelcomeEvent welcome = game.connect(id);
+        client.send(welcome);
+        for (PlayerSpawnedEvent visible : game.playersVisibleTo(id)) {
+            client.send(visible);
+        }
+        clients.broadcastExcept(id, new PlayerSpawnedEvent(id, welcome.pose()));
     }
 
     private void processMessages(List<ClientHandler> snapshot) {
