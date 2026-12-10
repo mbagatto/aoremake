@@ -4,7 +4,7 @@ import io.github.aoremake.shared.model.Direction;
 import io.github.aoremake.shared.model.Movement;
 import io.github.aoremake.shared.model.Pose;
 
-public final class Avatar {
+public final class Avatar implements AvatarView {
     static final float STEP_SECONDS = Movement.STEP_DURATION.toMillis() / 1000f;
 
     private Pose pose;
@@ -13,6 +13,16 @@ public final class Avatar {
     public Avatar(Pose pose) {
         this.pose = pose;
         this.motion = new Idle(pose.position());
+    }
+
+    @Override
+    public Point position() {
+        return motion.position();
+    }
+
+    @Override
+    public Direction facing() {
+        return pose.facing();
     }
 
     public void moveTo(Pose destination) {
@@ -24,13 +34,5 @@ public final class Avatar {
 
     public void update(float delta) {
         motion.update(delta);
-    }
-
-    public Point position() {
-        return motion.position();
-    }
-
-    public Direction facing() {
-        return pose.facing();
     }
 }

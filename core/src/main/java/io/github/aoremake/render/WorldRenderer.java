@@ -11,7 +11,9 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
+import io.github.aoremake.client.world.AvatarView;
 import io.github.aoremake.client.world.ClientWorld;
+import io.github.aoremake.client.world.Point;
 import io.github.aoremake.render.character.CharacterAssets;
 import io.github.aoremake.shared.model.Pose;
 import io.github.aoremake.shared.model.Position;
@@ -70,11 +72,11 @@ public class WorldRenderer implements Disposable {
     }
 
     private void followMe() {
-        world.myPose().ifPresent(this::centerCameraOn);
+        world.myAvatar().ifPresent(this::centerCameraOn);
     }
 
-    private void centerCameraOn(Pose pose) {
-        Vector2 center = toPixels(pose.position()).add(tileSize / 2f, tileSize / 2f);
+    private void centerCameraOn(AvatarView me) {
+        Vector2 center = toPixels(me.position()).add(tileSize / 2f, tileSize / 2f);
         camera.position.set(
             clampToMap(center.x, viewport.getWorldWidth(), mapWidth * tileSize),
             clampToMap(center.y, viewport.getWorldHeight(), mapHeight * tileSize),
@@ -92,18 +94,18 @@ public class WorldRenderer implements Disposable {
     private void drawPlayers() {
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
-        for (Pose pose : DepthOrder.backToFront(world.players().values())) {
-            Vector2 corner = toPixels(pose.position());
-            characterAssets.mage().draw(batch, pose.facing(), corner.x, corner.y);
+        for (AvatarView avatar : DepthOrder.backToFront(world.players().values())) {
+            Vector2 corner = toPixels(avatar.position());
+            characterAssets.mage().draw(batch, avatar.facing(), corner.x, corner.y);
         }
         batch.end();
     }
 
-    private float screenY(Position position) {
-        return (mapHeight - 1 - position.y()) * tileSize;
+    private float screenY(float tileY) {
+        return (mapHeight - 1 - tileY) * tileSize;
     }
 
-    private Vector2 toPixels(Position position) {
-        return new Vector2(position.x() * tileSize, screenY(position));
+    private Vector2 toPixels(Point point) {
+        return new Vector2(point.x() * tileSize, screenY(point.y()));
     }
 }

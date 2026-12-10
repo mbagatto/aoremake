@@ -13,23 +13,23 @@ import java.util.Optional;
  * jugador.
  */
 public class ClientWorld implements EventHandler {
-    private final Map<PlayerId, Pose> players = new HashMap<>();
+    private final Map<PlayerId, Avatar> players = new HashMap<>();
     private PlayerId myId;
 
     @Override
     public void onWelcome(WelcomeEvent welcome) {
         myId = welcome.id();
-        players.put(myId, welcome.pose());
+        players.put(myId, new Avatar(welcome.pose()));
     }
 
     @Override
     public void onPlayerMoved(PlayerMovedEvent moved) {
-        players.replace(moved.id(), moved.pose());
+        Optional.ofNullable(players.get(moved.id())).ifPresent(avatar -> avatar.moveTo(moved.pose()));
     }
 
     @Override
     public void onPlayerSpawned(PlayerSpawnedEvent spawned) {
-        players.put(spawned.id(), spawned.pose());
+        players.put(spawned.id(), new Avatar(spawned.pose()));
     }
 
     @Override
@@ -37,9 +37,15 @@ public class ClientWorld implements EventHandler {
         players.remove(left.id());
     }
 
-    public Optional<Pose> myPose() { return Optional.ofNullable(myId).map(players::get); }
+    public void update(float delta) {
+        players.values().forEach(avatar -> avatar.update(delta));
+    }
 
-    public Map<PlayerId, Pose> players() {
+    public Optional<AvatarView> myAvatar() {
+        return Optional.ofNullable(myId).map(players::get);
+    }
+
+    public Map<PlayerId, AvatarView> players() {
         return Map.copyOf(players);
     }
 }

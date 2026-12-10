@@ -1,5 +1,6 @@
 package io.github.aoremake.render;
 
+import io.github.aoremake.client.world.AvatarView;
 import io.github.aoremake.shared.model.Pose;
 
 import java.util.Collection;
@@ -10,9 +11,9 @@ final class DepthOrder {
 
     private DepthOrder() {}
 
-    static List<Pose> backToFront(Collection<Pose> poses) {
-        return poses.stream()
-            .sorted(Comparator.comparingInt(pose -> pose.position().y()))
+    static List<AvatarView> backToFront(Collection<AvatarView> avatars) {
+        return avatars.stream()
+            .sorted(Comparator.comparingDouble(avatar -> avatar.position().y()))
             .toList();
     }
 }
