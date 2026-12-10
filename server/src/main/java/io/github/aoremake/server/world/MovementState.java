@@ -6,5 +6,5 @@ import java.time.Duration;
 
 public interface MovementState {
     MovementState tryStep(Player player, Direction direction, World world);
-    MovementState tick(Duration elapsed);
+    MovementState tick(Player player, World world, Duration elapsed);
 }

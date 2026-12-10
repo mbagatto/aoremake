@@ -15,9 +15,6 @@ import io.github.aoremake.client.world.AvatarView;
 import io.github.aoremake.client.world.ClientWorld;
 import io.github.aoremake.client.world.Point;
 import io.github.aoremake.render.character.CharacterAssets;
-import io.github.aoremake.shared.model.Pose;
-import io.github.aoremake.shared.model.Position;
-
 
 public class WorldRenderer implements Disposable {
     private static final int VIEW_WIDTH_IN_TILES = 17;

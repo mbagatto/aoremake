@@ -1,8 +1,8 @@
 package io.github.aoremake.shared.net;
 
+import io.github.aoremake.shared.concurrent.Queue;
 import io.github.aoremake.shared.concurrent.QueueClosedException;
 import io.github.aoremake.shared.concurrent.Worker;
-import io.github.aoremake.shared.concurrent.Queue;
 import io.github.aoremake.shared.protocol.Message;
 import io.github.aoremake.shared.protocol.ProtocolWriter;
 

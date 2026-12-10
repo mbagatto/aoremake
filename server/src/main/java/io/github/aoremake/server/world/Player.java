@@ -30,7 +30,9 @@ public class Player {
         movement = movement.tryStep(this, direction, world);
     }
 
-    public void tick(Duration elapsed) { movement = movement.tick(elapsed); }
+    public void tick(World world, Duration elapsed) {
+        movement = movement.tick(this, world, elapsed);
+    }
 
     void placeAt(Position destination) {
         pose = new Pose(destination, pose.facing());

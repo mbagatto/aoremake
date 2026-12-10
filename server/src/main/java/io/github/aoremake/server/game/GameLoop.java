@@ -28,7 +28,7 @@ public class GameLoop extends ConstantRateLoop implements CommandHandler {
 
     @Override
     protected void tick() {
-        game.tick(TICK_PERIOD);
+        game.tick(TICK_PERIOD).forEach(clients::broadcast);
         List<ClientHandler> snapshot = clients.snapshot();
         acceptNewPlayers(snapshot);
         processMessages(snapshot);

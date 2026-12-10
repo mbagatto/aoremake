@@ -105,7 +105,7 @@ class GameTest {
     }
 
     @Test
-    void aPlayerCannotStepAgainBeforeTheStepFinishes() {
+    void aStepRequestedWhileWalkingDoesNotHappenImmediately() {
         // arrange
         PlayerId playerId = new PlayerId(1);
         game.connect(playerId);
@@ -132,5 +132,21 @@ class GameTest {
 
         // assert
         assertThat(nextStep).isPresent();
+    }
+
+    @Test
+    void aStepRequestedWhileWalkingHappensWhenTheStepFinishes() {
+        // arrange
+        PlayerId playerId = new PlayerId(1);
+        game.connect(playerId);
+        game.move(playerId, Direction.RIGHT);
+        game.move(playerId, Direction.RIGHT);
+
+        // act
+        List<PlayerMovedEvent> moved = game.tick(Movement.STEP_DURATION);
+
+        // assert
+        assertThat(moved).containsExactly(new PlayerMovedEvent(playerId,
+            new Pose(SPAWN.adjacent(Direction.RIGHT).adjacent(Direction.RIGHT), Direction.RIGHT)));
     }
 }

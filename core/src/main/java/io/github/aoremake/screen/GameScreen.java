@@ -4,8 +4,8 @@ import com.badlogic.gdx.ScreenAdapter;
 import io.github.aoremake.client.net.ServerConnection;
 import io.github.aoremake.client.world.ClientWorld;
 import io.github.aoremake.input.InputController;
-import io.github.aoremake.render.character.CharacterAssets;
 import io.github.aoremake.render.WorldRenderer;
+import io.github.aoremake.render.character.CharacterAssets;
 import io.github.aoremake.shared.protocol.ServerEvent;
 
 import java.util.Optional;

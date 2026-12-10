@@ -156,19 +156,23 @@ class GameLoopTest {
     }
 
     @Test
-    void aMoveWhileWalkingIsIgnored() {
+    void aMoveWhileWalkingHappensOnceTheStepFinishes() {
         // arrange
         ClientHandler client = aliveClient(new PlayerId(1));
         when(clients.snapshot()).thenReturn(List.of(client));
         receives(client, new MoveCommand(Direction.RIGHT));
         loop.tick();
         receives(client, new MoveCommand(Direction.RIGHT));
+        loop.tick();
+        verify(clients, times(1)).broadcast(any(PlayerMovedEvent.class));
 
         // act
         loop.tick();
+        loop.tick();
+        loop.tick();
 
         // assert
-        verify(clients, times(1)).broadcast(any(PlayerMovedEvent.class));
+        verify(clients, times(2)).broadcast(any(PlayerMovedEvent.class));
     }
 
     @Test

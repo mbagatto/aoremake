@@ -1,7 +1,6 @@
 package io.github.aoremake.render;
 
 import io.github.aoremake.client.world.AvatarView;
-import io.github.aoremake.shared.model.Pose;
 
 import java.util.Collection;
 import java.util.Comparator;

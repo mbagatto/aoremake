@@ -5,7 +5,10 @@ import io.github.aoremake.shared.concurrent.QueueClosedException;
 import io.github.aoremake.shared.net.Closeables;
 import io.github.aoremake.shared.net.Receiver;
 import io.github.aoremake.shared.net.Sender;
-import io.github.aoremake.shared.protocol.*;
+import io.github.aoremake.shared.protocol.ClientCommand;
+import io.github.aoremake.shared.protocol.EventReader;
+import io.github.aoremake.shared.protocol.ProtocolWriter;
+import io.github.aoremake.shared.protocol.ServerEvent;
 
 import java.io.DataInputStream;
 import java.io.DataOutputStream;

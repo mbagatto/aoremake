@@ -48,9 +48,7 @@ public class Game {
         Player player = playerWith(id);
         Pose before = player.pose();
         player.tryStep(direction, world);
-        return player.pose().equals(before)
-            ? Optional.empty()
-            : Optional.of(new PlayerMovedEvent(id, player.pose()));
+        return movedSince(id, player, before);
     }
 
     public PlayerLeftEvent disconnect(PlayerId id) {
@@ -60,10 +58,14 @@ public class Game {
         return new PlayerLeftEvent(id);
     }
 
-    public void tick(Duration elapsedMillis) {
-        for (Player player : players.values()) {
-            player.tick(elapsedMillis);
-        }
+    public List<PlayerMovedEvent> tick(Duration elapsed) {
+        List<PlayerMovedEvent> moved = new ArrayList<>();
+        players.forEach((id, player) -> {
+            Pose before = player.pose();
+            player.tick(world, elapsed);
+            movedSince(id, player, before).ifPresent(moved::add);
+        });
+        return moved;
     }
 
     private Player playerWith(PlayerId id) {
@@ -72,5 +74,11 @@ public class Game {
             throw new PlayerNotFoundException("No hay jugador con id: " + id);
         }
         return player;
+    }
+
+    private Optional<PlayerMovedEvent> movedSince(PlayerId id, Player player, Pose before) {
+        return player.pose().equals(before)
+            ? Optional.empty()
+            : Optional.of(new PlayerMovedEvent(id, player.pose()));
     }
 }

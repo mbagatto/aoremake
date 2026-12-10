@@ -2,14 +2,19 @@ package io.github.aoremake.shared.net;
 
 import io.github.aoremake.shared.concurrent.Queue;
 import io.github.aoremake.shared.model.Direction;
-import io.github.aoremake.shared.protocol.*;
+import io.github.aoremake.shared.protocol.Message;
+import io.github.aoremake.shared.protocol.MessageReader;
+import io.github.aoremake.shared.protocol.MoveCommand;
+import io.github.aoremake.shared.protocol.ProtocolException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
-import java.io.*;
+import java.io.EOFException;
+import java.io.IOException;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class ReceiverTest {
 

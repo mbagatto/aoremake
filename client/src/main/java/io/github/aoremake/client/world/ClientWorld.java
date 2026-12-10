@@ -1,7 +1,6 @@
 package io.github.aoremake.client.world;
 
 import io.github.aoremake.shared.model.PlayerId;
-import io.github.aoremake.shared.model.Pose;
 import io.github.aoremake.shared.protocol.*;
 
 import java.util.HashMap;
