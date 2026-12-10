@@ -36,7 +36,7 @@ public class GameLoop extends ConstantRateLoop implements CommandHandler {
 
     @Override
     public void onMove(PlayerId id, MoveCommand move) {
-        clients.broadcast(game.move(id, move.direction()));
+        clients.broadcast(game.move(id, move.direction()).orElseThrow());
     }
 
     private void acceptNewPlayers(List<ClientHandler> snapshot) {

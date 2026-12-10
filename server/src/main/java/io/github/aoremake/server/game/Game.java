@@ -5,6 +5,7 @@ import io.github.aoremake.server.world.PlayerNotFoundException;
 import io.github.aoremake.server.world.World;
 import io.github.aoremake.shared.model.Direction;
 import io.github.aoremake.shared.model.PlayerId;
+import io.github.aoremake.shared.model.Pose;
 import io.github.aoremake.shared.protocol.PlayerLeftEvent;
 import io.github.aoremake.shared.protocol.PlayerMovedEvent;
 import io.github.aoremake.shared.protocol.PlayerSpawnedEvent;
@@ -42,10 +43,13 @@ public class Game {
         return visible;
     }
 
-    public PlayerMovedEvent move(PlayerId id, Direction direction) {
+    public Optional<PlayerMovedEvent> move(PlayerId id, Direction direction) {
         Player player = playerWith(id);
-        world.move(player, direction);
-        return new PlayerMovedEvent(id, player.pose());
+        Pose before = player.pose();
+        player.tryStep(direction, world);
+        return player.pose().equals(before)
+            ? Optional.empty()
+            : Optional.of(new PlayerMovedEvent(id, player.pose()));
     }
 
     public PlayerLeftEvent disconnect(PlayerId id) {

@@ -6,6 +6,7 @@ import io.github.aoremake.shared.model.Position;
 
 public class Player {
     private Pose pose;
+    private MovementState movement = Standing.INSTANCE;
 
     public Player() {
         this.pose = new Pose(null, Direction.DOWN);
@@ -21,6 +22,10 @@ public class Player {
 
     public Direction facingDirection() {
         return pose.facing();
+    }
+
+    public void tryStep(Direction direction, World world) {
+        movement = movement.tryStep(this, direction, world);
     }
 
     void placeAt(Position destination) {
