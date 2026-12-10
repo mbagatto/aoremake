@@ -1,10 +1,11 @@
 package io.github.aoremake.render;
 
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import io.github.aoremake.shared.model.Direction;
 
-public class SpriteSheet {
+public class SpriteSheet implements CharacterPart {
     private final Texture texture;
     private final int frameWidth;
     private final int frameHeight;
@@ -13,6 +14,11 @@ public class SpriteSheet {
         this.texture = texture;
         this.frameWidth = frameWidth;
         this.frameHeight = frameHeight;
+    }
+
+    @Override
+    public void draw(SpriteBatch batch, Direction facing, float x, float y) {
+        batch.draw(frame(facing, 0), x, y);
     }
 
     public TextureRegion frame(Direction direction, int index) {

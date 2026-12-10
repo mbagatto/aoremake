@@ -12,11 +12,9 @@ import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import io.github.aoremake.client.world.ClientWorld;
-import io.github.aoremake.shared.model.PlayerId;
 import io.github.aoremake.shared.model.Pose;
 import io.github.aoremake.shared.model.Position;
 
-import java.util.Map;
 
 public class WorldRenderer implements Disposable {
     private static final int VIEW_WIDTH_IN_TILES = 17;
@@ -27,7 +25,6 @@ public class WorldRenderer implements Disposable {
     private final OrthogonalTiledMapRenderer mapRenderer;
     private final CharacterAssets characterAssets;
     private final SpriteBatch batch;
-    private final CharacterRenderer characterRenderer;
     private final OrthographicCamera camera = new OrthographicCamera();
     private final ShapeRenderer shapes = new ShapeRenderer();
     private final int tileSize;
@@ -41,7 +38,6 @@ public class WorldRenderer implements Disposable {
         this.mapRenderer = new OrthogonalTiledMapRenderer(map);
         this.characterAssets = characterAssets;
         this.batch = new SpriteBatch();
-        this.characterRenderer = new CharacterRenderer(batch);
         this.tileSize = map.getProperties().get("tilewidth", Integer.class);
         this.mapWidth = map.getProperties().get("width", Integer.class);
         this.mapHeight = map.getProperties().get("height", Integer.class);
@@ -99,7 +95,7 @@ public class WorldRenderer implements Disposable {
         for (Pose pose : world.players().values()) {
             float x = pose.position().x() * tileSize;
             float y = screenY(pose.position());
-            characterRenderer.draw(characterAssets.mage(), pose.facing(), x, y);
+            characterAssets.mage().draw(batch, pose.facing(), x, y);
         }
         batch.end();
     }

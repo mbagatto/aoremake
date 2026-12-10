@@ -3,41 +3,48 @@ package io.github.aoremake.render;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.utils.Disposable;
 
-import java.util.Optional;
+import java.util.ArrayList;
+import java.util.List;
 
 public class CharacterAssets implements Disposable {
     private static final int BODY_WIDTH = 27;
     private static final int BODY_HEIGHT = 47;
     private static final int HEAD_HEIGHT = 64;
 
-    private final Texture tunicTexture;
-    private final Texture headTexture;
-    private final Texture hatTexture;
-    private final Texture weaponTexture;
+    private final List<Texture> textures = new ArrayList<>();
     private final CharacterSprites mageSprites;
 
     public CharacterAssets() {
-        tunicTexture = new Texture("ao/animations/tier0/mage/tunica_del_principiante.png");
-        headTexture = new Texture("ao/animations/heads/elf/101.png");
-        hatTexture = new Texture("ao/animations/tier0/mage/sombrero_del_principiante.png");
-        weaponTexture = new Texture("ao/animations/tier0/mage/baston_del_principiante.png");
+        SpriteSheet tunic = bodySheet("ao/animations/tier0/mage/tunica_del_principiante.png");
+        SpriteSheet head = headSheet("ao/animations/heads/elf/101.png");
+        SpriteSheet hat = headSheet("ao/animations/tier0/mage/sombrero_del_principiante.png");
+        SpriteSheet staff = bodySheet("ao/animations/tier0/mage/baston_del_principiante.png");
 
-        mageSprites = new CharacterSprites(
-            new SpriteSheet(tunicTexture, BODY_WIDTH, BODY_HEIGHT),
-            new SpriteSheet(headTexture, BODY_WIDTH, HEAD_HEIGHT),
-            Optional.of(new SpriteSheet(hatTexture, BODY_WIDTH, HEAD_HEIGHT)),
-            Optional.of(new SpriteSheet(weaponTexture, BODY_WIDTH, BODY_HEIGHT)));
+        mageSprites = CharacterSprites.of(tunic, head)
+            .with(Layer.HELMET, hat)
+            .with(Layer.WEAPON, staff);
     }
 
     @Override
     public void dispose() {
-        tunicTexture.dispose();
-        headTexture.dispose();
-        hatTexture.dispose();
-        weaponTexture.dispose();
+        textures.forEach(Texture::dispose);
     }
 
     public CharacterSprites mage() {
         return mageSprites;
+    }
+
+    private SpriteSheet bodySheet(String path) {
+        return new SpriteSheet(load(path), BODY_WIDTH, BODY_HEIGHT);
+    }
+
+    private SpriteSheet headSheet(String path) {
+        return new SpriteSheet(load(path), BODY_WIDTH, HEAD_HEIGHT);
+    }
+
+    private Texture load(String path) {
+        Texture texture = new Texture(path);
+        textures.add(texture);
+        return texture;
     }
 }

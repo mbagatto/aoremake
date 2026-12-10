@@ -1,0 +1,23 @@
+package io.github.aoremake.render;
+
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import io.github.aoremake.shared.model.Direction;
+import org.junit.jupiter.api.Test;
+
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
+
+class NoPartTest {
+
+    @Test
+    void drawsNothing() {
+        // arrange
+         SpriteBatch batch = mock();
+
+        // act
+        NoPart.INSTANCE.draw(batch, Direction.DOWN, 10f, 20f);
+
+        // assert
+        verifyNoInteractions(batch);
+    }
+}

@@ -1,14 +1,15 @@
 package io.github.aoremake.render;
 
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import io.github.aoremake.shared.model.Direction;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 class SpriteSheetTest {
     private static final int FRAME_WIDTH = 27;
@@ -82,5 +83,19 @@ class SpriteSheetTest {
         assertThat(frame.getRegionY()).isEqualTo(0);
         assertThat(frame.getRegionWidth()).isEqualTo(FRAME_WIDTH);
         assertThat(frame.getRegionHeight()).isEqualTo(FRAME_HEIGHT);
+    }
+
+    @Test
+    void drawsTheFrameFacingTheGivenDirectionAtTheGivenPosition() {
+        // arrange
+        SpriteBatch batch = mock();
+        ArgumentCaptor<TextureRegion> drawn = ArgumentCaptor.forClass(TextureRegion.class);
+
+        // act
+        sheet.draw(batch, Direction.UP, 10f, 20f);
+
+        // assert
+        verify(batch).draw(drawn.capture(), eq(10f), eq(20f));
+        assertThat(drawn.getValue().getRegionY()).isEqualTo(FRAME_HEIGHT);
     }
 }
