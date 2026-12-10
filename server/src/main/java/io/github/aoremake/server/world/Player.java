@@ -28,6 +28,8 @@ public class Player {
         movement = movement.tryStep(this, direction, world);
     }
 
+    public void tick() { movement = movement.tick(); }
+
     void placeAt(Position destination) {
         pose = new Pose(destination, pose.facing());
     }

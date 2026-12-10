@@ -106,4 +106,40 @@ class GameTest {
         // assert
         assertThat(secondStep).isEmpty();
     }
+
+    @Test
+    void aPlayerCannotStepAgainBeforeTheStepFinishes() {
+        // arrange
+        PlayerId playerId = new PlayerId(1);
+        game.connect(playerId);
+        game.move(playerId, Direction.RIGHT);
+        tick(3);
+
+        // act
+        Optional<PlayerMovedEvent> nextStep = game.move(playerId, Direction.RIGHT);
+
+        // assert
+        assertThat(nextStep).isEmpty();
+    }
+
+    @Test
+    void aPlayerCanStepAgainOnceTheStepFinishes() {
+        // arrange
+        PlayerId playerId = new PlayerId(1);
+        game.connect(playerId);
+        game.move(playerId, Direction.RIGHT);
+        tick(4);
+
+        // act
+        Optional<PlayerMovedEvent> nextStep = game.move(playerId, Direction.RIGHT);
+
+        // assert
+        assertThat(nextStep).isPresent();
+    }
+
+    private void tick(int times) {
+        for (int i = 0; i < times; i++) {
+            game.tick();
+        }
+    }
 }

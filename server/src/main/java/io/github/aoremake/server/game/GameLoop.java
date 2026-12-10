@@ -28,6 +28,7 @@ public class GameLoop extends ConstantRateLoop implements CommandHandler {
 
     @Override
     protected void tick() {
+        game.tick();
         List<ClientHandler> snapshot = clients.snapshot();
         acceptNewPlayers(snapshot);
         processMessages(snapshot);
@@ -36,7 +37,7 @@ public class GameLoop extends ConstantRateLoop implements CommandHandler {
 
     @Override
     public void onMove(PlayerId id, MoveCommand move) {
-        clients.broadcast(game.move(id, move.direction()).orElseThrow());
+        game.move(id, move.direction()).ifPresent(clients::broadcast);
     }
 
     private void acceptNewPlayers(List<ClientHandler> snapshot) {

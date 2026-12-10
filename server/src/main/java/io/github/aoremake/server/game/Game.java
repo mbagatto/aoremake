@@ -59,6 +59,12 @@ public class Game {
         return new PlayerLeftEvent(id);
     }
 
+    public void tick() {
+        for (Player player : players.values()) {
+            player.tick();
+        }
+    }
+
     private Player playerWith(PlayerId id) {
         Player player = players.get(id);
         if (player == null) {
