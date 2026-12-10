@@ -1,40 +1,54 @@
 package io.github.aoremake.input;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.InputAdapter;
+import io.github.aoremake.client.input.HeldDirections;
 import io.github.aoremake.client.input.StepPacer;
 import io.github.aoremake.client.net.ServerConnection;
 import io.github.aoremake.shared.model.Direction;
 import io.github.aoremake.shared.protocol.MoveCommand;
 
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-public class InputController {
-    private static final List<Map.Entry<Integer, Direction>> MOVE_KEYS = List.of(
-        Map.entry(Input.Keys.W, Direction.UP),
-        Map.entry(Input.Keys.S, Direction.DOWN),
-        Map.entry(Input.Keys.A, Direction.LEFT),
-        Map.entry(Input.Keys.D, Direction.RIGHT));
+public class InputController extends InputAdapter {
+    private static final Map<Integer, Direction> MOVE_KEYS = Map.of(
+        Input.Keys.UP, Direction.UP,
+        Input.Keys.DOWN, Direction.DOWN,
+        Input.Keys.LEFT, Direction.LEFT,
+        Input.Keys.RIGHT, Direction.RIGHT);
 
     private final ServerConnection connection;
+    private final HeldDirections held = new HeldDirections();
     private final StepPacer pacer = new StepPacer();
 
     public InputController(ServerConnection connection) {
         this.connection = connection;
     }
 
-    public void update(float delta) {
-        pacer.update(delta);
-        heldDirection().ifPresent(this::tryStep);
+    @Override
+    public boolean keyDown(int keycode) {
+        return directionFor(keycode).map(direction -> {
+            held.press(direction);
+            return true;
+        }).orElse(false);
     }
 
-    private Optional<Direction> heldDirection() {
-        return MOVE_KEYS.stream()
-            .filter(entry -> Gdx.input.isKeyPressed(entry.getKey()))
-            .map(Map.Entry::getValue)
-            .findFirst();
+    @Override
+    public boolean keyUp(int keycode) {
+        return directionFor(keycode).map(direction -> {
+            held.release(direction);
+            return true;
+        }).orElse(false);
+    }
+
+    public void update(float delta) {
+        pacer.update(delta);
+        held.current().ifPresent(this::tryStep);
+    }
+
+    private Optional<Direction> directionFor(int keycode) {
+        return Optional.ofNullable(MOVE_KEYS.get(keycode));
     }
 
     private void tryStep(Direction direction) {
