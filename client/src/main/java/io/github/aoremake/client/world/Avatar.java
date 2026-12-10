@@ -1,11 +1,9 @@
 package io.github.aoremake.client.world;
 
 import io.github.aoremake.shared.model.Direction;
-import io.github.aoremake.shared.model.Movement;
 import io.github.aoremake.shared.model.Pose;
 
 public final class Avatar implements AvatarView {
-    static final float STEP_SECONDS = Movement.STEP_DURATION.toMillis() / 1000f;
 
     private Pose pose;
     private Motion motion;
@@ -27,7 +25,7 @@ public final class Avatar implements AvatarView {
 
     public void moveTo(Pose destination) {
         if (!destination.position().equals(pose.position())) {
-            motion = new Step(pose.position(), destination.position(), STEP_SECONDS);
+            motion = new Step(pose.position(), destination.position(), ClientMovement.STEP_SECONDS);
         }
         pose = destination;
     }

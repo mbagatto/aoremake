@@ -27,7 +27,7 @@ public class GameScreen extends ScreenAdapter {
     @Override
     public void render(float delta) {
         receiveEvents();
-        input.update();
+        input.update(delta);
         world.update(delta);
         worldRenderer.render();
     }

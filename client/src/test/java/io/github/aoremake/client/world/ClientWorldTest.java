@@ -55,7 +55,7 @@ class ClientWorldTest {
         world.onPlayerMoved(new PlayerMovedEvent(me, new Pose(new Position(6, 5), Direction.RIGHT)));
 
         // act
-        world.update(Avatar.STEP_SECONDS / 2);
+        world.update(ClientMovement.STEP_SECONDS / 2);
 
         // assert
         assertThat(world.players().get(me).position().x()).isCloseTo(5.5f, within(0.001f));
@@ -71,7 +71,7 @@ class ClientWorldTest {
 
         // act
         world.onPlayerMoved(new PlayerMovedEvent(other, new Pose(new Position(9, 8), Direction.RIGHT)));
-        world.update(Avatar.STEP_SECONDS);
+        world.update(ClientMovement.STEP_SECONDS);
 
         // assert
         assertStandsOn(other, new Point(9, 8), Direction.RIGHT);
