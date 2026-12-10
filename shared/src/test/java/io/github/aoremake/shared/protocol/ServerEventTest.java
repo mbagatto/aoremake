@@ -2,6 +2,7 @@ package io.github.aoremake.shared.protocol;
 
 import io.github.aoremake.shared.model.Direction;
 import io.github.aoremake.shared.model.PlayerId;
+import io.github.aoremake.shared.model.Pose;
 import io.github.aoremake.shared.model.Position;
 import org.junit.jupiter.api.Test;
 
@@ -14,7 +15,7 @@ class ServerEventTest {
     @Test
     void welcomeEventDispatchesItselfToOnWelcome() {
         // arrange
-        WelcomeEvent welcome = new WelcomeEvent(new PlayerId(1), new Position(5, 5));
+        WelcomeEvent welcome = new WelcomeEvent(new PlayerId(1), new Pose(new Position(5, 5), Direction.DOWN));
 
         // act
         welcome.dispatchTo(handler);
@@ -26,7 +27,7 @@ class ServerEventTest {
     @Test
     void playerMovedEventDispatchesItselfToOnPlayerMoved() {
         // arrange
-        PlayerMovedEvent moved = new PlayerMovedEvent(new PlayerId(1), new Position(5, 5), Direction.RIGHT);
+        PlayerMovedEvent moved = new PlayerMovedEvent(new PlayerId(1), new Pose(new Position(5, 5), Direction.RIGHT));
 
         // act
         moved.dispatchTo(handler);
@@ -38,7 +39,7 @@ class ServerEventTest {
     @Test
     void playerSpawnedEventDispatchesItselfToOnPlayerSpawned() {
         // arrange
-        PlayerSpawnedEvent spawned = new PlayerSpawnedEvent(new PlayerId(1), new Position(5, 5));
+        PlayerSpawnedEvent spawned = new PlayerSpawnedEvent(new PlayerId(1), new Pose(new Position(5, 5), Direction.DOWN));
 
         // act
         spawned.dispatchTo(handler);

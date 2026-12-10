@@ -6,7 +6,6 @@ import io.github.aoremake.server.net.Acceptor;
 import io.github.aoremake.server.net.ClientsMonitor;
 import io.github.aoremake.server.world.GameMap;
 import io.github.aoremake.server.world.World;
-import io.github.aoremake.shared.model.Position;
 
 import java.io.IOException;
 import java.net.ServerSocket;
@@ -16,8 +15,6 @@ import java.net.ServerSocket;
  * de clientes que comparten. Sabe arrancarlos y cerrarlos en orden.
  */
 public class Server {
-    private final static Position SPAWN = new Position(5, 5);
-
     private final ServerSocket listener;
     private final Acceptor acceptor;
     private final GameLoop loop;
@@ -26,7 +23,7 @@ public class Server {
         ClientsMonitor clients = new ClientsMonitor();
         listener = new ServerSocket(port);
         acceptor = new Acceptor(listener, clients);
-        loop = new GameLoop(clients, new Game(new World(map, SPAWN)));
+        loop = new GameLoop(clients, new Game(new World(map)));
     }
 
     public void start() { acceptor.start(); loop.start(); }

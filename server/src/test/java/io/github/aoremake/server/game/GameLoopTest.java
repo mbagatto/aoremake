@@ -3,9 +3,11 @@ package io.github.aoremake.server.game;
 import io.github.aoremake.server.net.ClientHandler;
 import io.github.aoremake.server.net.ClientsMonitor;
 import io.github.aoremake.server.world.GameMap;
+import io.github.aoremake.server.world.MapSize;
 import io.github.aoremake.server.world.World;
 import io.github.aoremake.shared.model.Direction;
 import io.github.aoremake.shared.model.PlayerId;
+import io.github.aoremake.shared.model.Pose;
 import io.github.aoremake.shared.model.Position;
 import io.github.aoremake.shared.protocol.*;
 import org.junit.jupiter.api.Test;
@@ -19,7 +21,7 @@ class GameLoopTest {
     private static final Position SPAWN = new Position(5, 5);
 
     private final ClientsMonitor clients = mock(ClientsMonitor.class);
-    private final Game game = new Game(new World(new GameMap(10, 10), SPAWN));
+    private final Game game = new Game(new World(new GameMap(new MapSize(10, 10), SPAWN)));
     private final GameLoop loop = new GameLoop(clients, game);
 
     @Test
@@ -33,7 +35,7 @@ class GameLoopTest {
         loop.tick();
 
         // assert
-        verify(client).send(new WelcomeEvent(id, SPAWN));
+        verify(client).send(new WelcomeEvent(id, new Pose(SPAWN, Direction.DOWN)));
     }
 
     @Test
@@ -51,7 +53,7 @@ class GameLoopTest {
         loop.tick();
 
         // assert
-        verify(newClient).send(new PlayerSpawnedEvent(existingId, SPAWN));
+        verify(newClient).send(new PlayerSpawnedEvent(existingId, new Pose(SPAWN, Direction.DOWN)));
     }
 
     @Test
@@ -81,7 +83,7 @@ class GameLoopTest {
         loop.tick();
 
         // assert
-        verify(clients).broadcastExcept(id, new PlayerSpawnedEvent(id, SPAWN));
+        verify(clients).broadcastExcept(id, new PlayerSpawnedEvent(id, new Pose(SPAWN, Direction.DOWN)));
     }
 
     @Test
@@ -99,7 +101,7 @@ class GameLoopTest {
 
         // assert
         verify(clients).broadcast(
-            new PlayerMovedEvent(id, SPAWN.adjacent(Direction.RIGHT), Direction.RIGHT));
+            new PlayerMovedEvent(id, new Pose(SPAWN.adjacent(Direction.RIGHT), Direction.RIGHT)));
     }
 
     @Test
@@ -132,6 +134,25 @@ class GameLoopTest {
 
         // assert
         verify(clients).broadcast(new PlayerLeftEvent(id));
+    }
+
+    @Test
+    void aClientThatCannotSpawnIsDisconnectedAndTheOthersStillPlay() {
+        // arrange
+        ClientsMonitor clients = mock(ClientsMonitor.class);
+        Position onlyTile = new Position(0, 0);
+        GameLoop tinyLoop = new GameLoop(clients, new Game(new World(new GameMap(new MapSize(1, 1), onlyTile))));
+        ClientHandler first = aliveClient(new PlayerId(1));
+        ClientHandler second = aliveClient(new PlayerId(2));
+        when(clients.snapshot()).thenReturn(List.of(first, second));
+
+        // act
+        tinyLoop.tick();
+
+        // assert
+        verify(first).send(new WelcomeEvent(new PlayerId(1), new Pose(onlyTile, Direction.DOWN)));
+        verify(second).stop();
+        verify(second, never()).send(any());
     }
 
     private ClientHandler aliveClient(PlayerId id) {

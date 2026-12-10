@@ -2,6 +2,7 @@ package io.github.aoremake.client.net;
 
 import io.github.aoremake.shared.model.Direction;
 import io.github.aoremake.shared.model.PlayerId;
+import io.github.aoremake.shared.model.Pose;
 import io.github.aoremake.shared.model.Position;
 import io.github.aoremake.shared.net.Closeables;
 import io.github.aoremake.shared.protocol.*;
@@ -40,7 +41,7 @@ class ServerConnectionTest {
         connection.start();
         try (Socket peer = fakeServer.accept()) {
             ProtocolWriter writer = new ProtocolWriter(new DataOutputStream(peer.getOutputStream()));
-            WelcomeEvent welcome = new WelcomeEvent(new PlayerId(1), new Position(5, 5));
+            WelcomeEvent welcome = new WelcomeEvent(new PlayerId(1), new Pose(new Position(5, 5), Direction.DOWN));
 
             // act
             writer.write(welcome);

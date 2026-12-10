@@ -2,6 +2,7 @@ package io.github.aoremake.server.net;
 
 import io.github.aoremake.shared.model.Direction;
 import io.github.aoremake.shared.model.PlayerId;
+import io.github.aoremake.shared.model.Pose;
 import io.github.aoremake.shared.model.Position;
 import io.github.aoremake.shared.net.Closeables;
 import io.github.aoremake.shared.protocol.*;
@@ -57,7 +58,7 @@ class ClientHandlerTest {
     void sendsEventsToTheClient() throws IOException {
         // arrange
         EventReader reader = new EventReader(new DataInputStream(clientSide.getInputStream()));
-        WelcomeEvent welcome = new WelcomeEvent(new PlayerId(1), new Position(5, 5));
+        WelcomeEvent welcome = new WelcomeEvent(new PlayerId(1), new Pose(new Position(5, 5), Direction.DOWN));
 
         // act
         handler.send(welcome);

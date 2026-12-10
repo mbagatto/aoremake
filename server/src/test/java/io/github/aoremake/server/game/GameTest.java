@@ -1,10 +1,12 @@
 package io.github.aoremake.server.game;
 
 import io.github.aoremake.server.world.GameMap;
+import io.github.aoremake.server.world.MapSize;
 import io.github.aoremake.server.world.PlayerNotFoundException;
 import io.github.aoremake.server.world.World;
 import io.github.aoremake.shared.model.Direction;
 import io.github.aoremake.shared.model.PlayerId;
+import io.github.aoremake.shared.model.Pose;
 import io.github.aoremake.shared.model.Position;
 import io.github.aoremake.shared.protocol.PlayerLeftEvent;
 import io.github.aoremake.shared.protocol.PlayerMovedEvent;
@@ -19,7 +21,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class GameTest {
     private static final Position SPAWN = new Position(5, 5);
-    private final Game game = new Game(new World(new GameMap(10, 10), SPAWN));
+    private final Game game = new Game(new World(new GameMap(new MapSize(10, 10), SPAWN)));
 
     @Test
     void connectReturnsWelcomeWithTheIdAndTheSpawnPosition() {
@@ -27,7 +29,7 @@ class GameTest {
         WelcomeEvent welcome = game.connect(new PlayerId(1));
 
         // assert
-        assertThat(welcome).isEqualTo(new WelcomeEvent(new PlayerId(1), SPAWN));
+        assertThat(welcome).isEqualTo(new WelcomeEvent(new PlayerId(1), new Pose(SPAWN, Direction.DOWN)));
     }
 
     @Test
@@ -40,7 +42,7 @@ class GameTest {
         List<PlayerSpawnedEvent> others = game.playersVisibleTo(new PlayerId(2));
 
         // assert
-        assertThat(others).containsExactly(new PlayerSpawnedEvent(new PlayerId(1), SPAWN));
+        assertThat(others).containsExactly(new PlayerSpawnedEvent(new PlayerId(1), new Pose(SPAWN, Direction.DOWN)));
     }
 
     @Test
@@ -52,22 +54,22 @@ class GameTest {
         PlayerMovedEvent moved = game.move(new PlayerId(1), Direction.RIGHT);
 
         // assert
-        assertThat(moved).isEqualTo(new PlayerMovedEvent(new PlayerId(1), SPAWN.adjacent(Direction.RIGHT), Direction.RIGHT));
+        assertThat(moved).isEqualTo(new PlayerMovedEvent(new PlayerId(1), new Pose(SPAWN.adjacent(Direction.RIGHT), Direction.RIGHT)));
     }
 
     @Test
     void moveDoesNotChangeThePositionButChangeTheDirectionWhenTheDestinationIsBlocked() {
         // arrange
-        GameMap map = new GameMap(10, 10);
+        GameMap map = new GameMap(new MapSize(10, 10), SPAWN);
         map.block(SPAWN.adjacent(Direction.RIGHT));
-        Game game = new Game(new World(map, SPAWN));
+        Game game = new Game(new World(map));
         game.connect(new PlayerId(1));
 
         // act
         PlayerMovedEvent moved = game.move(new PlayerId(1), Direction.RIGHT);
 
         // assert
-        assertThat(moved).isEqualTo(new PlayerMovedEvent(new PlayerId(1), SPAWN, Direction.RIGHT));
+        assertThat(moved).isEqualTo(new PlayerMovedEvent(new PlayerId(1), new Pose(SPAWN, Direction.RIGHT)));
     }
 
     @Test

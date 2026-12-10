@@ -1,6 +1,8 @@
 package io.github.aoremake.server.net;
 
+import io.github.aoremake.shared.model.Direction;
 import io.github.aoremake.shared.model.PlayerId;
+import io.github.aoremake.shared.model.Pose;
 import io.github.aoremake.shared.model.Position;
 import io.github.aoremake.shared.protocol.PlayerLeftEvent;
 import io.github.aoremake.shared.protocol.PlayerSpawnedEvent;
@@ -111,7 +113,7 @@ class ClientsMonitorTest {
         when(other.playerId()).thenReturn(new PlayerId(2));
         monitor.add(excluded);
         monitor.add(other);
-        PlayerSpawnedEvent event = new PlayerSpawnedEvent(new PlayerId(1), new Position(5, 5));
+        PlayerSpawnedEvent event = new PlayerSpawnedEvent(new PlayerId(1), new Pose(new Position(5, 5), Direction.DOWN));
 
         // act
         monitor.broadcastExcept(new PlayerId(1), event);
