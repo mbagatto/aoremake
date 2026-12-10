@@ -92,7 +92,7 @@ public class WorldRenderer implements Disposable {
     private void drawPlayers() {
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
-        for (Pose pose : world.players().values()) {
+        for (Pose pose : DepthOrder.backToFront(world.players().values())) {
             float x = pose.position().x() * tileSize;
             float y = screenY(pose.position());
             characterAssets.mage().draw(batch, pose.facing(), x, y);
