@@ -4,10 +4,7 @@ import io.github.aoremake.server.world.GameMap;
 import io.github.aoremake.server.world.MapSize;
 import io.github.aoremake.server.world.PlayerNotFoundException;
 import io.github.aoremake.server.world.World;
-import io.github.aoremake.shared.model.Direction;
-import io.github.aoremake.shared.model.PlayerId;
-import io.github.aoremake.shared.model.Pose;
-import io.github.aoremake.shared.model.Position;
+import io.github.aoremake.shared.model.*;
 import io.github.aoremake.shared.protocol.PlayerLeftEvent;
 import io.github.aoremake.shared.protocol.PlayerMovedEvent;
 import io.github.aoremake.shared.protocol.PlayerSpawnedEvent;
@@ -113,7 +110,7 @@ class GameTest {
         PlayerId playerId = new PlayerId(1);
         game.connect(playerId);
         game.move(playerId, Direction.RIGHT);
-        tick(3);
+        game.tick(Movement.STEP_DURATION.minusMillis(1));
 
         // act
         Optional<PlayerMovedEvent> nextStep = game.move(playerId, Direction.RIGHT);
@@ -128,18 +125,12 @@ class GameTest {
         PlayerId playerId = new PlayerId(1);
         game.connect(playerId);
         game.move(playerId, Direction.RIGHT);
-        tick(4);
+        game.tick(Movement.STEP_DURATION);
 
         // act
         Optional<PlayerMovedEvent> nextStep = game.move(playerId, Direction.RIGHT);
 
         // assert
         assertThat(nextStep).isPresent();
-    }
-
-    private void tick(int times) {
-        for (int i = 0; i < times; i++) {
-            game.tick();
-        }
     }
 }

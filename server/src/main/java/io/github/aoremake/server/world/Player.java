@@ -4,6 +4,8 @@ import io.github.aoremake.shared.model.Direction;
 import io.github.aoremake.shared.model.Pose;
 import io.github.aoremake.shared.model.Position;
 
+import java.time.Duration;
+
 public class Player {
     private Pose pose;
     private MovementState movement = Standing.INSTANCE;
@@ -28,7 +30,7 @@ public class Player {
         movement = movement.tryStep(this, direction, world);
     }
 
-    public void tick() { movement = movement.tick(); }
+    public void tick(Duration elapsed) { movement = movement.tick(elapsed); }
 
     void placeAt(Position destination) {
         pose = new Pose(destination, pose.facing());

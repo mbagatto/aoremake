@@ -11,6 +11,7 @@ import io.github.aoremake.shared.protocol.PlayerMovedEvent;
 import io.github.aoremake.shared.protocol.PlayerSpawnedEvent;
 import io.github.aoremake.shared.protocol.WelcomeEvent;
 
+import java.time.Duration;
 import java.util.*;
 
 /*
@@ -59,9 +60,9 @@ public class Game {
         return new PlayerLeftEvent(id);
     }
 
-    public void tick() {
+    public void tick(Duration elapsedMillis) {
         for (Player player : players.values()) {
-            player.tick();
+            player.tick(elapsedMillis);
         }
     }
 

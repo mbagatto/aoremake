@@ -1,9 +1,15 @@
 package io.github.aoremake.server.world;
 
 import io.github.aoremake.shared.model.Direction;
+import io.github.aoremake.shared.model.Movement;
 
-public record Walking(int ticksLeft) implements MovementState {
-    public static final int STEP_TICKS = 4; // 4 ticks * 50ms = 200ms
+import java.time.Duration;
+
+public record Walking(Duration remaining) implements MovementState {
+
+    public Walking() {
+        this(Movement.STEP_DURATION);
+    }
 
     @Override
     public MovementState tryStep(Player player, Direction direction, World world) {
@@ -11,7 +17,8 @@ public record Walking(int ticksLeft) implements MovementState {
     }
 
     @Override
-    public MovementState tick() {
-        return ticksLeft > 1 ? new Walking(ticksLeft - 1) : Standing.INSTANCE;
+    public MovementState tick(Duration elapsed) {
+        Duration left = remaining.minus(elapsed);
+        return left.isPositive() ? new Walking(left) : Standing.INSTANCE;
     }
 }
