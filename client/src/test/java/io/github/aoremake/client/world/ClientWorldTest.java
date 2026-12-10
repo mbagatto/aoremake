@@ -19,17 +19,20 @@ class ClientWorldTest {
     private final ClientWorld world = new ClientWorld();
 
     @Test
+    void hasNoPoseBeforeBeingWelcomed() {
+        assertThat(world.myPose()).isEmpty();
+    }
+
+    @Test
     void afterTheWelcomeItKnowsWhoIAmAndWhereIAm() {
         // arrange
-        PlayerId me = new PlayerId(1);
         Pose spawn = new Pose(new Position(5, 5), Direction.DOWN);
 
         // act
-        world.onWelcome(new WelcomeEvent(me, spawn));
+        world.onWelcome(new WelcomeEvent(new PlayerId(1), spawn));
 
         // assert
-        assertThat(world.myId()).isEqualTo(me);
-        assertThat(world.poseOf(me)).isEqualTo(spawn);
+        assertThat(world.myPose()).contains(spawn);
     }
 
     @Test
@@ -44,7 +47,7 @@ class ClientWorldTest {
         world.onPlayerMoved(new PlayerMovedEvent(me, moved));
 
         // assert
-        assertThat(world.poseOf(me)).isEqualTo(moved);
+        assertThat(world.players()).containsEntry(me, moved);
     }
 
     @Test
@@ -57,7 +60,7 @@ class ClientWorldTest {
         world.onPlayerSpawned(new PlayerSpawnedEvent(other, pose));
 
         // assert
-        assertThat(world.poseOf(other)).isEqualTo(pose);
+        assertThat(world.players()).containsEntry(other, pose);
     }
 
     @Test

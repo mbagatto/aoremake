@@ -7,6 +7,7 @@ import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
@@ -69,15 +70,14 @@ public class WorldRenderer implements Disposable {
     }
 
     private void followMe() {
-        if (world.myId() == null) {
-            return;
-        }
-        Position me = world.poseOf(world.myId()).position();
-        float x = (me.x() + 0.5f) * tileSize;
-        float y = screenY(me) + tileSize / 2f;
+        world.myPose().ifPresent(this::centerCameraOn);
+    }
+
+    private void centerCameraOn(Pose pose) {
+        Vector2 center = toPixels(pose.position()).add(tileSize / 2f, tileSize / 2f);
         camera.position.set(
-            clampToMap(x, viewport.getWorldWidth(), mapWidth * tileSize),
-            clampToMap(y, viewport.getWorldHeight(), mapHeight * tileSize),
+            clampToMap(center.x, viewport.getWorldWidth(), mapWidth * tileSize),
+            clampToMap(center.y, viewport.getWorldHeight(), mapHeight * tileSize),
             0);
         camera.update();
     }
@@ -93,14 +93,17 @@ public class WorldRenderer implements Disposable {
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
         for (Pose pose : DepthOrder.backToFront(world.players().values())) {
-            float x = pose.position().x() * tileSize;
-            float y = screenY(pose.position());
-            characterAssets.mage().draw(batch, pose.facing(), x, y);
+            Vector2 corner = toPixels(pose.position());
+            characterAssets.mage().draw(batch, pose.facing(), corner.x, corner.y);
         }
         batch.end();
     }
 
     private float screenY(Position position) {
         return (mapHeight - 1 - position.y()) * tileSize;
+    }
+
+    private Vector2 toPixels(Position position) {
+        return new Vector2(position.x() * tileSize, screenY(position));
     }
 }

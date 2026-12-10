@@ -6,6 +6,7 @@ import io.github.aoremake.shared.protocol.*;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 /*
  * Estado del juego visto desde el cliente: quién soy y dónde está cada
@@ -36,11 +37,7 @@ public class ClientWorld implements EventHandler {
         players.remove(left.id());
     }
 
-    public Pose poseOf(PlayerId id) {
-        return players.get(id);
-    }
-
-    public PlayerId myId() { return myId; }
+    public Optional<Pose> myPose() { return Optional.ofNullable(myId).map(players::get); }
 
     public Map<PlayerId, Pose> players() {
         return Map.copyOf(players);
