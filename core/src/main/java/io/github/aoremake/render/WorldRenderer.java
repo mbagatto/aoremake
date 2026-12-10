@@ -1,6 +1,5 @@
 package io.github.aoremake.render;
 
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
@@ -12,6 +11,7 @@ import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import io.github.aoremake.client.world.ClientWorld;
+import io.github.aoremake.render.character.CharacterAssets;
 import io.github.aoremake.shared.model.Pose;
 import io.github.aoremake.shared.model.Position;
 

@@ -1,4 +1,4 @@
-package io.github.aoremake.render;
+package io.github.aoremake.render.character;
 
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.utils.Disposable;

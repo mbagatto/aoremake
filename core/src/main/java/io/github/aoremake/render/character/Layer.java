@@ -1,4 +1,4 @@
-package io.github.aoremake.render;
+package io.github.aoremake.render.character;
 
 public enum Layer {
     BODY(0),
