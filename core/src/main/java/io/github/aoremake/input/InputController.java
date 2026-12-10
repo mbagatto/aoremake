@@ -30,6 +30,7 @@ public class InputController extends InputAdapter {
     public boolean keyDown(int keycode) {
         return directionFor(keycode).map(direction -> {
             held.press(direction);
+            tryStep(direction);
             return true;
         }).orElse(false);
     }
@@ -52,7 +53,7 @@ public class InputController extends InputAdapter {
     }
 
     private void tryStep(Direction direction) {
-        if (pacer.tryStart()) {
+        if (pacer.tryStart(direction)) {
             connection.send(new MoveCommand(direction));
         }
     }
