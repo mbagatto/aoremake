@@ -4,6 +4,7 @@ import com.badlogic.gdx.ScreenAdapter;
 import io.github.aoremake.client.net.ServerConnection;
 import io.github.aoremake.client.world.ClientWorld;
 import io.github.aoremake.input.InputController;
+import io.github.aoremake.render.CharacterAssets;
 import io.github.aoremake.render.WorldRenderer;
 import io.github.aoremake.shared.protocol.ServerEvent;
 
@@ -12,12 +13,14 @@ import java.util.Optional;
 public class GameScreen extends ScreenAdapter {
     private final ServerConnection connection;
     private final ClientWorld world = new ClientWorld();
+    private final CharacterAssets characterAssets = new CharacterAssets();
     private final WorldRenderer worldRenderer;
     private final InputController input;
 
+
     public GameScreen(ServerConnection connection) {
         this.connection = connection;
-        this.worldRenderer = new WorldRenderer(world, "maps/rhel.tmx");
+        this.worldRenderer = new WorldRenderer(world, "maps/rhel.tmx", characterAssets);
         this.input = new InputController(connection);
     }
 
@@ -37,6 +40,7 @@ public class GameScreen extends ScreenAdapter {
     public void dispose() {
         connection.close();
         worldRenderer.dispose();
+        characterAssets.dispose();
     }
 
     private void receiveEvents() {

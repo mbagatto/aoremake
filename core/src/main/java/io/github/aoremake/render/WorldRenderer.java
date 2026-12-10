@@ -2,6 +2,7 @@ package io.github.aoremake.render;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
@@ -24,6 +25,9 @@ public class WorldRenderer implements Disposable {
     private final ClientWorld world;
     private final TiledMap map;
     private final OrthogonalTiledMapRenderer mapRenderer;
+    private final CharacterAssets characterAssets;
+    private final SpriteBatch batch;
+    private final CharacterRenderer characterRenderer;
     private final OrthographicCamera camera = new OrthographicCamera();
     private final ShapeRenderer shapes = new ShapeRenderer();
     private final int tileSize;
@@ -31,10 +35,13 @@ public class WorldRenderer implements Disposable {
     private final int mapHeight;
     private final FitViewport viewport;
 
-    public WorldRenderer(ClientWorld world, String mapPath) {
+    public WorldRenderer(ClientWorld world, String mapPath, CharacterAssets characterAssets) {
         this.world = world;
         this.map = new TmxMapLoader().load(mapPath);
         this.mapRenderer = new OrthogonalTiledMapRenderer(map);
+        this.characterAssets = characterAssets;
+        this.batch = new SpriteBatch();
+        this.characterRenderer = new CharacterRenderer(batch);
         this.tileSize = map.getProperties().get("tilewidth", Integer.class);
         this.mapWidth = map.getProperties().get("width", Integer.class);
         this.mapHeight = map.getProperties().get("height", Integer.class);
@@ -43,6 +50,13 @@ public class WorldRenderer implements Disposable {
             VIEW_HEIGHT_IN_TILES * tileSize,
             camera);
         map.getLayers().get("collision").setVisible(false);
+    }
+
+    @Override
+    public void dispose() {
+        map.dispose();
+        mapRenderer.dispose();
+        shapes.dispose();
     }
 
     public void render() {
@@ -56,13 +70,6 @@ public class WorldRenderer implements Disposable {
 
     public void resize(int width, int height) {
         viewport.update(width, height);
-    }
-
-    @Override
-    public void dispose() {
-        map.dispose();
-        mapRenderer.dispose();
-        shapes.dispose();
     }
 
     private void followMe() {
@@ -87,15 +94,14 @@ public class WorldRenderer implements Disposable {
     }
 
     private void drawPlayers() {
-        shapes.setProjectionMatrix(camera.combined);
-        shapes.begin(ShapeRenderer.ShapeType.Filled);
-        for (Map.Entry<PlayerId, Pose> player : world.players().entrySet()) {
-            boolean isMe = player.getKey().equals(world.myId());
-            shapes.setColor(isMe ? Color.GOLD : Color.RED);
-            Position position = player.getValue().position();
-            shapes.rect(position.x() * tileSize, screenY(position), tileSize, tileSize);
+        batch.setProjectionMatrix(camera.combined);
+        batch.begin();
+        for (Pose pose : world.players().values()) {
+            float x = pose.position().x() * tileSize;
+            float y = screenY(pose.position());
+            characterRenderer.draw(characterAssets.mage(), pose.facing(), x, y);
         }
-        shapes.end();
+        batch.end();
     }
 
     private float screenY(Position position) {
