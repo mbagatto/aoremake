@@ -1,33 +1,93 @@
 # AOremake
 
-A [libGDX](https://libgdx.com/) project generated with [gdx-liftoff](https://github.com/libgdx/gdx-liftoff).
+Remake de [Argentum Online](https://github.com/ao-org) en Java: un servidor propio y un cliente
+en [libGDX](https://libgdx.com/), con los gráficos originales del juego.
 
-This project was generated with a template including simple application launchers and an `ApplicationAdapter` extension that draws libGDX logo.
+La idea es un AO para jugar solo o en cooperativo con amigos (el servidor corre en la máquina de
+quien hostea), con un mundo reducido y nuevo: un pueblo, sus oficios y un dungeon. El proyecto
+avanza de a features chicos, cada uno desarrollado con TDD.
 
-## Platforms
+## Estado actual
 
-- `core`: Main module with the application logic shared by all platforms.
-- `lwjgl3`: Primary desktop platform using LWJGL3; was called 'desktop' in older docs.
+- Varios jugadores conectados a la vez, viéndose moverse entre sí en tiempo real.
+- Movimiento por tiles con velocidad controlada por el servidor: un paso dura 200 ms, y un paso
+  pedido a mitad de otro se guarda y se ejecuta al terminar.
+- El cliente desliza a los personajes entre tiles y la cámara los sigue.
+- Personajes dibujados por capas (cuerpo, cabeza, casco y arma) con los sprites de AO, en el
+  orden correcto según hacia dónde miran.
+- Mapa en formato Tiled (`.tmx`), con capa de colisiones y punto de aparición.
 
-## Gradle
+## Arquitectura
 
-This project uses [Gradle](https://gradle.org/) to manage dependencies.
-The Gradle wrapper was included, so you can run Gradle tasks using `gradlew.bat` or `./gradlew` commands.
-Useful Gradle tasks and flags:
+```
+shared   Modelo y protocolo comunes: Position, Pose, Direction, mensajes binarios, hilos y colas.
+server   Servidor del juego. Sin dependencias externas.
+client   Lógica del cliente sin libGDX: conexión y estado del mundo. Se testea sin OpenGL.
+core     Cliente libGDX: pantallas, render e input.
+lwjgl3   Lanzador de escritorio del cliente.
+```
 
-- `--continue`: when using this flag, errors will not stop the tasks from running.
-- `--daemon`: thanks to this flag, Gradle daemon will be used to run chosen tasks.
-- `--offline`: when using this flag, cached dependency archives will be used.
-- `--refresh-dependencies`: this flag forces validation of all dependencies. Useful for snapshot versions.
-- `build`: builds sources and archives of every project.
-- `cleanEclipse`: removes Eclipse project data.
-- `cleanIdea`: removes IntelliJ project data.
-- `clean`: removes `build` folders, which store compiled classes and built archives.
-- `eclipse`: generates Eclipse project data.
-- `idea`: generates IntelliJ project data.
-- `lwjgl3:jar`: builds application's runnable jar, which can be found at `lwjgl3/build/libs`.
-- `lwjgl3:run`: starts the application.
-- `test`: runs unit tests (if any).
+**Red e hilos.** Cada cliente tiene un hilo que recibe y otro que envía, comunicados con el
+juego a través de colas bloqueantes (un monitor con `ReentrantLock` y `Condition`). Un hilo
+`Acceptor` acepta conexiones nuevas, y el `GameLoop` corre a ritmo constante (20 ticks por
+segundo): procesa los comandos de cada cliente, avanza el tiempo del juego y difunde los eventos.
 
-Note that most tasks that are not specific to a single project can be run with `name:` prefix, where the `name` should be replaced with the ID of a specific project.
-For example, `core:clean` removes `build` folder only from the `core` project.
+**Protocolo.** Mensajes binarios con un opcode de un byte. Los comandos del cliente y los eventos
+del servidor se despachan con *double dispatch* (`ClientCommand.dispatchTo(CommandHandler)` y
+`ServerEvent.dispatchTo(EventHandler)`), así ninguna parte del código pregunta por el tipo de un
+mensaje.
+
+**Algunas decisiones de diseño:**
+
+- **Patrón State** para el movimiento del jugador en el servidor (`Standing`, `Walking`,
+  `WalkingWithNext`), y para el movimiento visual en el cliente (`Idle`, `Step`).
+- **Null Object** para las capas vacías del personaje (`NoPart`): sin casco equipado no hay
+  `if`, la capa simplemente no dibuja nada.
+- **Flyweight** en el render: todos los jugadores comparten texturas y hojas de sprites; lo que
+  cambia por jugador (posición y dirección) se pasa al dibujar.
+- **Tiempo como `Duration`**: el servidor avanza el juego en duraciones, no en ticks, y la
+  duración del paso está en `shared`, así cliente y servidor nunca se desincronizan.
+
+## Cómo correrlo
+
+Requiere Java 17 o superior para ejecutar Gradle. El JDK 21 del proyecto lo descarga Gradle solo si
+no está instalado.
+
+**1. Servidor**, con el mapa y el puerto:
+
+```bash
+./gradlew :server:run --args="../assets/maps/rhel.tmx 8080"
+```
+
+Para cerrarlo, escribí `q` y Enter.
+
+**2. Cliente**, uno por jugador (se conecta a `localhost:8080`):
+
+```bash
+./gradlew :lwjgl3:run
+```
+
+En Windows, `gradlew.bat` en lugar de `./gradlew`.
+
+**Controles:** flechas para caminar. Gana la última tecla apretada.
+
+## Tests
+
+```bash
+./gradlew test
+```
+
+JUnit 5, AssertJ y Mockito. Se mockean los bordes (sockets e hilos); el modelo del juego se testea
+con objetos reales.
+
+## Próximos pasos
+
+- Animación de caminar.
+- El pueblo con las texturas originales de AO.
+- Oficios (tala y carpintería), NPCs y el primer dungeon.
+
+## Créditos
+
+Los gráficos son de **Argentum Online © Noland Studios**, bajo licencia
+[CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/), y se usan sin modificar y
+sin fines comerciales. El detalle de cada archivo está en [`assets/ao/CREDITS.md`](assets/ao/CREDITS.md).
