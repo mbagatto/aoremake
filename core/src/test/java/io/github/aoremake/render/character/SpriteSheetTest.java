@@ -22,13 +22,13 @@ class SpriteSheetTest {
         Texture texture = mock();
         when(texture.getWidth()).thenReturn(162);
         when(texture.getHeight()).thenReturn(188);
-        sheet = new SpriteSheet(texture, FRAME_WIDTH, FRAME_HEIGHT);
+        sheet = new SpriteSheet(texture, SheetLayout.BODY);
     }
 
     @Test
     void framesFacingDownAreInTheFirstRow() {
         // act
-        TextureRegion frame = sheet.frame(Direction.DOWN, 0);
+        TextureRegion frame = sheet.frame(Direction.DOWN, 0f);
 
         // assert
         assertThat(frame.getRegionX()).isEqualTo(0);
@@ -40,7 +40,7 @@ class SpriteSheetTest {
     @Test
     void framesFacingUpAreInTheSecondRow() {
         // act
-        TextureRegion frame = sheet.frame(Direction.UP, 0);
+        TextureRegion frame = sheet.frame(Direction.UP, 0f);
 
         // assert
         assertThat(frame.getRegionX()).isEqualTo(0);
@@ -52,7 +52,7 @@ class SpriteSheetTest {
     @Test
     void framesFacingLeftAreInTheThirdRow() {
         // act
-        TextureRegion frame = sheet.frame(Direction.LEFT, 0);
+        TextureRegion frame = sheet.frame(Direction.LEFT, 0f);
 
         // assert
         assertThat(frame.getRegionX()).isEqualTo(0);
@@ -64,7 +64,7 @@ class SpriteSheetTest {
     @Test
     void framesFacingRightAreInTheFourthRow() {
         // act
-        TextureRegion frame = sheet.frame(Direction.RIGHT, 0);
+        TextureRegion frame = sheet.frame(Direction.RIGHT, 0f);
 
         // assert
         assertThat(frame.getRegionX()).isEqualTo(0);
@@ -74,15 +74,32 @@ class SpriteSheetTest {
     }
 
     @Test
-    void frameIndexSelectsTheColumn() {
+    void walkingAdvancesThroughTheRow() {
+        TextureRegion frame = sheet.frame(Direction.DOWN, 0.5f);
+
+        assertThat(frame.getRegionX()).isEqualTo(3 * FRAME_WIDTH);
+    }
+
+    @Test
+    void aRowWithFiveFramesNeverShowsTheEmptySixthCell() {
+        TextureRegion frame = sheet.frame(Direction.LEFT, 0.99f);
+
+        assertThat(frame.getRegionX()).isEqualTo(4 * FRAME_WIDTH);
+    }
+
+    @Test
+    void aHeadSheetAlwaysShowsItsOnlyFrame() {
+        // arrange
+        Texture headTexture = mock();
+        when(headTexture.getWidth()).thenReturn(FRAME_WIDTH);
+        when(headTexture.getHeight()).thenReturn(256);
+        SpriteSheet head = new SpriteSheet(headTexture, SheetLayout.HEAD);
+
         // act
-        TextureRegion frame = sheet.frame(Direction.DOWN, 2);
+        TextureRegion frame = head.frame(Direction.DOWN, 0.9f);
 
         // assert
-        assertThat(frame.getRegionX()).isEqualTo(54); // tercera columna: 2 * 27
-        assertThat(frame.getRegionY()).isEqualTo(0);
-        assertThat(frame.getRegionWidth()).isEqualTo(FRAME_WIDTH);
-        assertThat(frame.getRegionHeight()).isEqualTo(FRAME_HEIGHT);
+        assertThat(frame.getRegionX()).isZero();
     }
 
     @Test

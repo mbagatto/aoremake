@@ -5,27 +5,43 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import io.github.aoremake.shared.model.Direction;
 
-public class SpriteSheet implements CharacterPart {
-    private final Texture texture;
-    private final int frameWidth;
-    private final int frameHeight;
+import java.util.EnumMap;
+import java.util.Map;
 
-    public SpriteSheet(Texture texture, int frameWidth, int frameHeight) {
-        this.texture = texture;
-        this.frameWidth = frameWidth;
-        this.frameHeight = frameHeight;
+public final class SpriteSheet implements CharacterPart {
+    private final SheetLayout layout;
+    private final Map<Direction, TextureRegion[]> regions = new EnumMap<>(Direction.class);
+
+    public SpriteSheet(Texture texture, SheetLayout layout) {
+        this.layout = layout;
+        for (Direction direction : Direction.values()) {
+            regions.put(direction, cutRow(texture, direction));
+        }
+    }
+
+    public TextureRegion frame(Direction facing, float walkProgress) {
+        int frames = layout.framesFacing(facing);
+        int index = Math.min((int) (walkProgress * frames), frames - 1);
+        return regions.get(facing)[index];
     }
 
     @Override
     public void draw(SpriteBatch batch, Direction facing, float x, float y) {
-        batch.draw(frame(facing, 0), x, y);
+        batch.draw(frame(facing, 0f), x, y);
     }
 
-    public TextureRegion frame(Direction direction, int index) {
-        return new TextureRegion(texture, index * frameWidth, rowOf(direction) * frameHeight, frameWidth, frameHeight);
+    private TextureRegion[] cutRow(Texture texture, Direction direction) {
+        int width = layout.frameWidth();
+        int height = layout.frameHeight();
+        int y = rowOf(direction) * height;
+        TextureRegion[] row = new TextureRegion[layout.framesFacing(direction)];
+        for (int column = 0; column < row.length; column++) {
+            row[column] = new TextureRegion(texture, column * width, y, width, height);
+        }
+        return row;
     }
 
-    private int rowOf(Direction direction) {
+    private static int rowOf(Direction direction) {
         return switch (direction) {
             case DOWN -> 0;
             case UP -> 1;

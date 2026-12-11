@@ -35,11 +35,11 @@ public class CharacterAssets implements Disposable {
     }
 
     private SpriteSheet bodySheet(String path) {
-        return new SpriteSheet(load(path), BODY_WIDTH, BODY_HEIGHT);
+        return new SpriteSheet(load(path), SheetLayout.BODY);
     }
 
     private SpriteSheet headSheet(String path) {
-        return new SpriteSheet(load(path), BODY_WIDTH, HEAD_HEIGHT);
+        return new SpriteSheet(load(path), SheetLayout.HEAD);
     }
 
     private Texture load(String path) {
