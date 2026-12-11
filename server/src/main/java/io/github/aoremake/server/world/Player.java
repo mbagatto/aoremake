@@ -4,8 +4,11 @@ import io.github.aoremake.shared.model.Direction;
 import io.github.aoremake.shared.model.Pose;
 import io.github.aoremake.shared.model.Position;
 
+import java.time.Duration;
+
 public class Player {
     private Pose pose;
+    private MovementState movement = Standing.INSTANCE;
 
     public Player() {
         this.pose = new Pose(null, Direction.DOWN);
@@ -21,6 +24,14 @@ public class Player {
 
     public Direction facingDirection() {
         return pose.facing();
+    }
+
+    public void tryStep(Direction direction, World world) {
+        movement = movement.tryStep(this, direction, world);
+    }
+
+    public void tick(World world, Duration elapsed) {
+        movement = movement.tick(this, world, elapsed);
     }
 
     void placeAt(Position destination) {

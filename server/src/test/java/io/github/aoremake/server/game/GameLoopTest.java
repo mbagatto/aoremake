@@ -155,10 +155,55 @@ class GameLoopTest {
         verify(second, never()).send(any());
     }
 
+    @Test
+    void aMoveWhileWalkingHappensOnceTheStepFinishes() {
+        // arrange
+        ClientHandler client = aliveClient(new PlayerId(1));
+        when(clients.snapshot()).thenReturn(List.of(client));
+        receives(client, new MoveCommand(Direction.RIGHT));
+        loop.tick();
+        receives(client, new MoveCommand(Direction.RIGHT));
+        loop.tick();
+        verify(clients, times(1)).broadcast(any(PlayerMovedEvent.class));
+
+        // act
+        loop.tick();
+        loop.tick();
+        loop.tick();
+
+        // assert
+        verify(clients, times(2)).broadcast(any(PlayerMovedEvent.class));
+    }
+
+    @Test
+    void aPlayerCanMoveAgainOnceTheStepFinishes() {
+        // arrange
+        ClientHandler client = aliveClient(new PlayerId(1));
+        when(clients.snapshot()).thenReturn(List.of(client));
+        receives(client, new MoveCommand(Direction.RIGHT));
+        loop.tick();
+        loop.tick();
+        loop.tick();
+        loop.tick();
+        receives(client, new MoveCommand(Direction.RIGHT));
+
+        // act
+        loop.tick();
+
+        // assert
+        verify(clients, times(2)).broadcast(any(PlayerMovedEvent.class));
+    }
+
     private ClientHandler aliveClient(PlayerId id) {
         ClientHandler client = mock(ClientHandler.class);
         when(client.playerId()).thenReturn(id);
         when(client.isAlive()).thenReturn(true);
         return client;
+    }
+
+    private void receives(ClientHandler client, ClientCommand command) {
+        when(client.tryReceive())
+            .thenReturn(Optional.of(command))
+            .thenReturn(Optional.empty());
     }
 }

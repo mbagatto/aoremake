@@ -4,10 +4,7 @@ import io.github.aoremake.server.world.GameMap;
 import io.github.aoremake.server.world.MapSize;
 import io.github.aoremake.server.world.PlayerNotFoundException;
 import io.github.aoremake.server.world.World;
-import io.github.aoremake.shared.model.Direction;
-import io.github.aoremake.shared.model.PlayerId;
-import io.github.aoremake.shared.model.Pose;
-import io.github.aoremake.shared.model.Position;
+import io.github.aoremake.shared.model.*;
 import io.github.aoremake.shared.protocol.PlayerLeftEvent;
 import io.github.aoremake.shared.protocol.PlayerMovedEvent;
 import io.github.aoremake.shared.protocol.PlayerSpawnedEvent;
@@ -15,6 +12,7 @@ import io.github.aoremake.shared.protocol.WelcomeEvent;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -51,10 +49,10 @@ class GameTest {
         game.connect(new PlayerId(1));
 
         // act
-        PlayerMovedEvent moved = game.move(new PlayerId(1), Direction.RIGHT);
+        Optional<PlayerMovedEvent> moved = game.move(new PlayerId(1), Direction.RIGHT);
 
         // assert
-        assertThat(moved).isEqualTo(new PlayerMovedEvent(new PlayerId(1), new Pose(SPAWN.adjacent(Direction.RIGHT), Direction.RIGHT)));
+        assertThat(moved).contains(new PlayerMovedEvent(new PlayerId(1), new Pose(SPAWN.adjacent(Direction.RIGHT), Direction.RIGHT)));
     }
 
     @Test
@@ -66,10 +64,10 @@ class GameTest {
         game.connect(new PlayerId(1));
 
         // act
-        PlayerMovedEvent moved = game.move(new PlayerId(1), Direction.RIGHT);
+        Optional<PlayerMovedEvent> moved = game.move(new PlayerId(1), Direction.RIGHT);
 
         // assert
-        assertThat(moved).isEqualTo(new PlayerMovedEvent(new PlayerId(1), new Pose(SPAWN, Direction.RIGHT)));
+        assertThat(moved).contains(new PlayerMovedEvent(new PlayerId(1), new Pose(SPAWN, Direction.RIGHT)));
     }
 
     @Test
@@ -90,5 +88,65 @@ class GameTest {
         // assert
         assertThat(left).isEqualTo(new PlayerLeftEvent(new PlayerId(1)));
         assertThat(game.playersVisibleTo(new PlayerId(2))).isEmpty();
+    }
+
+    @Test
+    void aPlayerCannotStepAgainUntilTheCurrentStepFinishes() {
+        // arrange
+        PlayerId playerId = new PlayerId(1);
+        game.connect(playerId);
+        game.move(playerId, Direction.RIGHT);
+
+        // act
+        Optional<PlayerMovedEvent> secondStep = game.move(playerId, Direction.RIGHT);
+
+        // assert
+        assertThat(secondStep).isEmpty();
+    }
+
+    @Test
+    void aStepRequestedWhileWalkingDoesNotHappenImmediately() {
+        // arrange
+        PlayerId playerId = new PlayerId(1);
+        game.connect(playerId);
+        game.move(playerId, Direction.RIGHT);
+        game.tick(Movement.STEP_DURATION.minusMillis(1));
+
+        // act
+        Optional<PlayerMovedEvent> nextStep = game.move(playerId, Direction.RIGHT);
+
+        // assert
+        assertThat(nextStep).isEmpty();
+    }
+
+    @Test
+    void aPlayerCanStepAgainOnceTheStepFinishes() {
+        // arrange
+        PlayerId playerId = new PlayerId(1);
+        game.connect(playerId);
+        game.move(playerId, Direction.RIGHT);
+        game.tick(Movement.STEP_DURATION);
+
+        // act
+        Optional<PlayerMovedEvent> nextStep = game.move(playerId, Direction.RIGHT);
+
+        // assert
+        assertThat(nextStep).isPresent();
+    }
+
+    @Test
+    void aStepRequestedWhileWalkingHappensWhenTheStepFinishes() {
+        // arrange
+        PlayerId playerId = new PlayerId(1);
+        game.connect(playerId);
+        game.move(playerId, Direction.RIGHT);
+        game.move(playerId, Direction.RIGHT);
+
+        // act
+        List<PlayerMovedEvent> moved = game.tick(Movement.STEP_DURATION);
+
+        // assert
+        assertThat(moved).containsExactly(new PlayerMovedEvent(playerId,
+            new Pose(SPAWN.adjacent(Direction.RIGHT).adjacent(Direction.RIGHT), Direction.RIGHT)));
     }
 }
