@@ -3,6 +3,7 @@ package io.github.aoremake.render.character;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import io.github.aoremake.client.world.Stance;
 import io.github.aoremake.shared.model.Direction;
 
 import java.util.EnumMap;
@@ -19,15 +20,16 @@ public final class SpriteSheet implements CharacterPart {
         }
     }
 
-    public TextureRegion frame(Direction facing, float walkProgress) {
-        int frames = layout.framesFacing(facing);
-        int index = Math.min((int) (walkProgress * frames), frames - 1);
-        return regions.get(facing)[index];
+    @Override
+    public void draw(SpriteBatch batch, Stance stance, float x, float y) {
+        batch.draw(frame(stance), x, y);
     }
 
-    @Override
-    public void draw(SpriteBatch batch, Direction facing, float walkProgress, float x, float y) {
-        batch.draw(frame(facing, walkProgress), x, y);
+    public TextureRegion frame(Stance stance) {
+        Direction facing = stance.facing();
+        int frames = layout.framesFacing(facing);
+        int index = Math.min((int) (stance.walkPhase() * frames), frames - 1);
+        return regions.get(facing)[index];
     }
 
     private TextureRegion[] cutRow(Texture texture, Direction direction) {

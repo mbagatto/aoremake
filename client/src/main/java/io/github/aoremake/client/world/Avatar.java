@@ -1,7 +1,7 @@
 package io.github.aoremake.client.world;
 
-import io.github.aoremake.shared.model.Direction;
 import io.github.aoremake.shared.model.Pose;
+import io.github.aoremake.shared.model.Position;
 
 public final class Avatar implements AvatarView {
     private Pose pose;
@@ -13,10 +13,19 @@ public final class Avatar implements AvatarView {
         this.motion = new Idle(pose.position());
     }
 
+    @Override
+    public Point position() {
+        return motion.position();
+    }
+
+    @Override
+    public Stance stance() {
+        return new Stance(pose.facing(), motion.walkPhase());
+    }
+
     public void moveTo(Pose destination) {
         if (!destination.position().equals(pose.position())) {
-            motion = new Step(pose.position(), destination.position(), ClientMovement.STEP_SECONDS, nextStartPhase);
-            nextStartPhase = (nextStartPhase + 1f / ClientMovement.STEPS_PER_WALK_CYCLE) % 1f;
+            startStepTo(destination.position());
         }
         pose = destination;
     }
@@ -25,18 +34,8 @@ public final class Avatar implements AvatarView {
         motion = motion.update(delta);
     }
 
-    @Override
-    public Point position() {
-        return motion.position();
-    }
-
-    @Override
-    public Direction facing() {
-        return pose.facing();
-    }
-
-    @Override
-    public float walkPhase() {
-        return motion.walkPhase();
+    private void startStepTo(Position destination) {
+        motion = new Step(pose.position(), destination, ClientMovement.STEP_SECONDS, nextStartPhase);
+        nextStartPhase = (nextStartPhase + 1f / ClientMovement.STEPS_PER_WALK_CYCLE) % 1f;
     }
 }

@@ -31,7 +31,7 @@ class ClientWorldTest {
         // assert
         assertThat(world.myAvatar()).hasValueSatisfying(me -> {
             assertThat(me.position()).isEqualTo(new Point(5, 5));
-            assertThat(me.facing()).isEqualTo(Direction.DOWN);
+            assertThat(me.stance().facing()).isEqualTo(Direction.DOWN);
         });
     }
 
@@ -127,6 +127,6 @@ class ClientWorldTest {
     private void assertStandsOn(PlayerId id, Point tile, Direction facing) {
         AvatarView avatar = world.players().get(id);
         assertThat(avatar.position()).isEqualTo(tile);
-        assertThat(avatar.facing()).isEqualTo(facing);
+        assertThat(avatar.stance().facing()).isEqualTo(facing);
     }
 }

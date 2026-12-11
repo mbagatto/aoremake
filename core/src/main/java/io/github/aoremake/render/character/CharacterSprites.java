@@ -1,6 +1,7 @@
 package io.github.aoremake.render.character;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import io.github.aoremake.client.world.Stance;
 import io.github.aoremake.shared.model.Direction;
 
 import java.util.EnumMap;
@@ -35,9 +36,9 @@ public final class CharacterSprites {
         return new CharacterSprites(copy);
     }
 
-    public void draw(SpriteBatch batch, Direction facing, float walkProgress, float x, float y) {
-        for (Layer layer : drawOrder(facing)) {
-            parts.get(layer).draw(batch, facing, walkProgress, x + CENTER_X, y + layer.offsetY());
+    public void draw(SpriteBatch batch, Stance stance, float x, float y) {
+        for (Layer layer : drawOrder(stance.facing())) {
+            parts.get(layer).draw(batch, stance, x + CENTER_X, y + layer.offsetY());
         }
     }
 

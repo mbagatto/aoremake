@@ -1,6 +1,7 @@
 package io.github.aoremake.render.character;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import io.github.aoremake.client.world.Stance;
 import io.github.aoremake.shared.model.Direction;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -9,7 +10,9 @@ import org.mockito.InOrder;
 import static org.mockito.Mockito.*;
 
 class CharacterSpritesTest {
-    private static final float STANDING = 0f;
+    private static final Stance STANDING_DOWN = new Stance(Direction.DOWN, 0f);
+    private static final Stance STANDING_UP = new Stance(Direction.UP, 0f);
+    private static final Stance STANDING_LEFT = new Stance(Direction.LEFT, 0f);
 
     private final SpriteBatch batch = mock();
     private final CharacterPart body = mock();
@@ -26,12 +29,12 @@ class CharacterSpritesTest {
     @Test
     void drawsBodyThenHeadAboveIt() {
         // act
-        naked.draw(batch, Direction.DOWN, STANDING, 64, 96);
+        naked.draw(batch, STANDING_DOWN, 64, 96);
 
         // assert
         InOrder inOrder = inOrder(body, head);
-        inOrder.verify(body).draw(batch, Direction.DOWN, STANDING, 66f, 96f);
-        inOrder.verify(head).draw(batch, Direction.DOWN, STANDING, 66f, 100f);
+        inOrder.verify(body).draw(batch, STANDING_DOWN, 66f, 96f);
+        inOrder.verify(head).draw(batch, STANDING_DOWN, 66f, 100f);
     }
 
     @Test
@@ -40,12 +43,12 @@ class CharacterSpritesTest {
         CharacterSprites sprites = naked.with(Layer.HELMET, helmet);
 
         // act
-        sprites.draw(batch, Direction.DOWN, STANDING, 64, 96);
+        sprites.draw(batch, STANDING_DOWN, 64, 96);
 
         // assert
         InOrder inOrder = inOrder(head, helmet);
-        inOrder.verify(head).draw(batch, Direction.DOWN, STANDING, 66f, 100f);
-        inOrder.verify(helmet).draw(batch, Direction.DOWN, STANDING, 66f, 100f);
+        inOrder.verify(head).draw(batch, STANDING_DOWN, 66f, 100f);
+        inOrder.verify(helmet).draw(batch, STANDING_DOWN, 66f, 100f);
     }
 
     @Test
@@ -54,12 +57,12 @@ class CharacterSpritesTest {
         CharacterSprites sprites = naked.with(Layer.HELMET, helmet).with(Layer.WEAPON, weapon);
 
         // act
-        sprites.draw(batch, Direction.DOWN, STANDING, 64, 96);
+        sprites.draw(batch, STANDING_DOWN, 64, 96);
 
         // assert
         InOrder inOrder = inOrder(helmet, weapon);
-        inOrder.verify(helmet).draw(batch, Direction.DOWN, STANDING, 66f, 100f);
-        inOrder.verify(weapon).draw(batch, Direction.DOWN, STANDING, 66f, 96f);
+        inOrder.verify(helmet).draw(batch, STANDING_DOWN, 66f, 100f);
+        inOrder.verify(weapon).draw(batch, STANDING_DOWN, 66f, 96f);
     }
 
     @Test
@@ -68,12 +71,12 @@ class CharacterSpritesTest {
         CharacterSprites sprites = naked.with(Layer.WEAPON, weapon);
 
         // act
-        sprites.draw(batch, Direction.UP, STANDING, 64, 96);
+        sprites.draw(batch, STANDING_UP, 64, 96);
 
         // assert
         InOrder inOrder = inOrder(weapon, body);
-        inOrder.verify(weapon).draw(batch, Direction.UP, STANDING, 66f, 96f);
-        inOrder.verify(body).draw(batch, Direction.UP, STANDING, 66f, 96f);
+        inOrder.verify(weapon).draw(batch, STANDING_UP, 66f, 96f);
+        inOrder.verify(body).draw(batch, STANDING_UP, 66f, 96f);
     }
 
     @Test
@@ -82,27 +85,28 @@ class CharacterSpritesTest {
         CharacterSprites sprites = naked.with(Layer.WEAPON, weapon);
 
         // act
-        sprites.draw(batch, Direction.LEFT, STANDING, 64, 96);
+        sprites.draw(batch, STANDING_LEFT, 64, 96);
 
         // assert
         InOrder inOrder = inOrder(weapon, body);
-        inOrder.verify(weapon).draw(batch, Direction.LEFT, STANDING, 66f, 96f);
-        inOrder.verify(body).draw(batch, Direction.LEFT, STANDING, 66f, 96f);
+        inOrder.verify(weapon).draw(batch, STANDING_LEFT, 66f, 96f);
+        inOrder.verify(body).draw(batch, STANDING_LEFT, 66f, 96f);
     }
 
     @Test
-    void everyPartWalksAtTheSameProgress() {
+    void everyPartIsDrawnInTheSameStance() {
         // arrange
         CharacterSprites sprites = naked.with(Layer.HELMET, helmet).with(Layer.WEAPON, weapon);
+        Stance walking = new Stance(Direction.DOWN, 0.5f);
 
         // act
-        sprites.draw(batch, Direction.DOWN, 0.5f, 64, 96);
+        sprites.draw(batch, walking, 64, 96);
 
         // assert
-        verify(body).draw(batch, Direction.DOWN, 0.5f, 66f, 96f);
-        verify(head).draw(batch, Direction.DOWN, 0.5f, 66f, 100f);
-        verify(helmet).draw(batch, Direction.DOWN, 0.5f, 66f, 100f);
-        verify(weapon).draw(batch, Direction.DOWN, 0.5f, 66f, 96f);
+        verify(body).draw(batch, walking, 66f, 96f);
+        verify(head).draw(batch, walking, 66f, 100f);
+        verify(helmet).draw(batch, walking, 66f, 100f);
+        verify(weapon).draw(batch, walking, 66f, 96f);
     }
 
     @Test
@@ -111,7 +115,7 @@ class CharacterSpritesTest {
         naked.with(Layer.HELMET, helmet);
 
         // act
-        naked.draw(batch, Direction.DOWN, STANDING, 64, 96);
+        naked.draw(batch, STANDING_DOWN, 64, 96);
 
         // assert
         verifyNoInteractions(helmet);

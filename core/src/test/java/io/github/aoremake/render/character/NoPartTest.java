@@ -1,6 +1,7 @@
 package io.github.aoremake.render.character;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import io.github.aoremake.client.world.Stance;
 import io.github.aoremake.shared.model.Direction;
 import org.junit.jupiter.api.Test;
 
@@ -15,7 +16,7 @@ class NoPartTest {
         SpriteBatch batch = mock();
 
         // act
-        NoPart.INSTANCE.draw(batch, Direction.DOWN, 0.5f, 10f, 20f);
+        NoPart.INSTANCE.draw(batch, new Stance(Direction.UP, 0.5f), 10f, 20f);
 
         // assert
         verifyNoInteractions(batch);
