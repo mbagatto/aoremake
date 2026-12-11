@@ -21,7 +21,7 @@ public final class Idle implements Motion {
     }
 
     @Override
-    public float walkProgress() {
+    public float walkPhase() {
         return 0;
     }
 }

@@ -19,6 +19,6 @@ class IdleTest {
 
     @Test
     void isNotWalking() {
-        assertThat(idle.walkProgress()).isZero();
+        assertThat(idle.walkPhase()).isZero();
     }
 }

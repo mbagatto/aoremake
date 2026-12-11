@@ -41,4 +41,17 @@ class AvatarTest {
         assertThat(avatar.facing()).isEqualTo(Direction.LEFT);
         assertThat(avatar.position()).isEqualTo(new Point(5, 5));
     }
+
+    @Test
+    void consecutiveStepsContinueTheWalkCycle() {
+        // arrange
+        avatar.moveTo(new Pose(new Position(6, 5), Direction.RIGHT));
+        avatar.update(ClientMovement.STEP_SECONDS);
+
+        // act
+        avatar.moveTo(new Pose(new Position(7, 5), Direction.RIGHT));
+
+        // assert
+        assertThat(avatar.walkPhase()).isCloseTo(0.5f, within(0.001f));
+    }
 }

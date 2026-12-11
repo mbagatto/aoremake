@@ -12,10 +12,10 @@ class NoPartTest {
     @Test
     void drawsNothing() {
         // arrange
-         SpriteBatch batch = mock();
+        SpriteBatch batch = mock();
 
         // act
-        NoPart.INSTANCE.draw(batch, Direction.DOWN, 10f, 20f);
+        NoPart.INSTANCE.draw(batch, Direction.DOWN, 0.5f, 10f, 20f);
 
         // assert
         verifyNoInteractions(batch);

@@ -9,7 +9,7 @@ final class NoPart implements CharacterPart {
     private NoPart() {}
 
     @Override
-    public void draw(SpriteBatch batch, Direction facing, float x, float y) {
+    public void draw(SpriteBatch batch, Direction facing, float walkProgress, float x, float y) {
         // no hay nada equipado en esta capa
     }
 }

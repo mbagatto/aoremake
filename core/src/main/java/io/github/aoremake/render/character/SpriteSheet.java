@@ -26,8 +26,8 @@ public final class SpriteSheet implements CharacterPart {
     }
 
     @Override
-    public void draw(SpriteBatch batch, Direction facing, float x, float y) {
-        batch.draw(frame(facing, 0f), x, y);
+    public void draw(SpriteBatch batch, Direction facing, float walkProgress, float x, float y) {
+        batch.draw(frame(facing, walkProgress), x, y);
     }
 
     private TextureRegion[] cutRow(Texture texture, Direction direction) {

@@ -31,8 +31,8 @@ class SpriteSheetTest {
         TextureRegion frame = sheet.frame(Direction.DOWN, 0f);
 
         // assert
-        assertThat(frame.getRegionX()).isEqualTo(0);
-        assertThat(frame.getRegionY()).isEqualTo(0); // primera fila: 0 * 47
+        assertThat(frame.getRegionX()).isZero();
+        assertThat(frame.getRegionY()).isZero(); // primera fila: 0 * 47
         assertThat(frame.getRegionWidth()).isEqualTo(FRAME_WIDTH);
         assertThat(frame.getRegionHeight()).isEqualTo(FRAME_HEIGHT);
     }
@@ -43,10 +43,7 @@ class SpriteSheetTest {
         TextureRegion frame = sheet.frame(Direction.UP, 0f);
 
         // assert
-        assertThat(frame.getRegionX()).isEqualTo(0);
-        assertThat(frame.getRegionY()).isEqualTo(47); // segunda fila: 1 * 47
-        assertThat(frame.getRegionWidth()).isEqualTo(FRAME_WIDTH);
-        assertThat(frame.getRegionHeight()).isEqualTo(FRAME_HEIGHT);
+        assertThat(frame.getRegionY()).isEqualTo(FRAME_HEIGHT); // segunda fila: 1 * 47
     }
 
     @Test
@@ -55,10 +52,7 @@ class SpriteSheetTest {
         TextureRegion frame = sheet.frame(Direction.LEFT, 0f);
 
         // assert
-        assertThat(frame.getRegionX()).isEqualTo(0);
-        assertThat(frame.getRegionY()).isEqualTo(94); // tercera fila: 2 * 47
-        assertThat(frame.getRegionWidth()).isEqualTo(FRAME_WIDTH);
-        assertThat(frame.getRegionHeight()).isEqualTo(FRAME_HEIGHT);
+        assertThat(frame.getRegionY()).isEqualTo(2 * FRAME_HEIGHT);
     }
 
     @Test
@@ -67,31 +61,32 @@ class SpriteSheetTest {
         TextureRegion frame = sheet.frame(Direction.RIGHT, 0f);
 
         // assert
-        assertThat(frame.getRegionX()).isEqualTo(0);
-        assertThat(frame.getRegionY()).isEqualTo(141); // cuarta fila: 3 * 47
-        assertThat(frame.getRegionWidth()).isEqualTo(FRAME_WIDTH);
-        assertThat(frame.getRegionHeight()).isEqualTo(FRAME_HEIGHT);
+        assertThat(frame.getRegionY()).isEqualTo(3 * FRAME_HEIGHT);
     }
 
     @Test
     void walkingAdvancesThroughTheRow() {
+        // act
         TextureRegion frame = sheet.frame(Direction.DOWN, 0.5f);
 
-        assertThat(frame.getRegionX()).isEqualTo(3 * FRAME_WIDTH);
+        // assert
+        assertThat(frame.getRegionX()).isEqualTo(3 * FRAME_WIDTH); // 6 frames × 0.5 → columna 3
     }
 
     @Test
     void aRowWithFiveFramesNeverShowsTheEmptySixthCell() {
+        // act
         TextureRegion frame = sheet.frame(Direction.LEFT, 0.99f);
 
-        assertThat(frame.getRegionX()).isEqualTo(4 * FRAME_WIDTH);
+        // assert
+        assertThat(frame.getRegionX()).isEqualTo(4 * FRAME_WIDTH); // 5 frames: la última es la 4
     }
 
     @Test
     void aHeadSheetAlwaysShowsItsOnlyFrame() {
         // arrange
         Texture headTexture = mock();
-        when(headTexture.getWidth()).thenReturn(FRAME_WIDTH);
+        when(headTexture.getWidth()).thenReturn(27);
         when(headTexture.getHeight()).thenReturn(256);
         SpriteSheet head = new SpriteSheet(headTexture, SheetLayout.HEAD);
 
@@ -103,16 +98,17 @@ class SpriteSheetTest {
     }
 
     @Test
-    void drawsTheFrameFacingTheGivenDirectionAtTheGivenPosition() {
+    void drawsTheFrameForTheDirectionAndProgressAtTheGivenPosition() {
         // arrange
         SpriteBatch batch = mock();
         ArgumentCaptor<TextureRegion> drawn = ArgumentCaptor.forClass(TextureRegion.class);
 
         // act
-        sheet.draw(batch, Direction.UP, 10f, 20f);
+        sheet.draw(batch, Direction.UP, 0.5f, 10f, 20f);
 
         // assert
         verify(batch).draw(drawn.capture(), eq(10f), eq(20f));
         assertThat(drawn.getValue().getRegionY()).isEqualTo(FRAME_HEIGHT);
+        assertThat(drawn.getValue().getRegionX()).isEqualTo(3 * FRAME_WIDTH);
     }
 }

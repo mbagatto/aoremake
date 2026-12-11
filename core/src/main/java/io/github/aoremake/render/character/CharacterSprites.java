@@ -35,9 +35,9 @@ public final class CharacterSprites {
         return new CharacterSprites(copy);
     }
 
-    public void draw(SpriteBatch batch, Direction facing, float x, float y) {
+    public void draw(SpriteBatch batch, Direction facing, float walkProgress, float x, float y) {
         for (Layer layer : drawOrder(facing)) {
-            parts.get(layer).draw(batch, facing, x + CENTER_X, y + layer.offsetY());
+            parts.get(layer).draw(batch, facing, walkProgress, x + CENTER_X, y + layer.offsetY());
         }
     }
 
