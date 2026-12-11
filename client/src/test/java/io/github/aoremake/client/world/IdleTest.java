@@ -15,6 +15,10 @@ class IdleTest {
 
         // assert
         assertThat(idle.position()).isEqualTo(new Point(5, 5));
-        assertThat(idle.isFinished()).isTrue();
+    }
+
+    @Test
+    void isNotWalking() {
+        assertThat(idle.walkPhase()).isZero();
     }
 }

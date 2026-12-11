@@ -18,7 +18,7 @@ class AvatarTest {
     void startsStandingOnItsTile() {
         // act&assert
         assertThat(avatar.position()).isEqualTo(new Point(5, 5));
-        assertThat(avatar.facing()).isEqualTo(Direction.DOWN);
+        assertThat(avatar.stance().facing()).isEqualTo(Direction.DOWN);
     }
 
     @Test
@@ -28,7 +28,7 @@ class AvatarTest {
         avatar.update(STEP_SECONDS / 2);
 
         // assert
-        assertThat(avatar.facing()).isEqualTo(Direction.RIGHT);
+        assertThat(avatar.stance().facing()).isEqualTo(Direction.RIGHT);
         assertThat(avatar.position().x()).isCloseTo(5.5f, within(0.001f));
     }
 
@@ -38,7 +38,20 @@ class AvatarTest {
         avatar.moveTo(new Pose(new Position(5, 5), Direction.LEFT));
 
         // assert
-        assertThat(avatar.facing()).isEqualTo(Direction.LEFT);
+        assertThat(avatar.stance().facing()).isEqualTo(Direction.LEFT);
         assertThat(avatar.position()).isEqualTo(new Point(5, 5));
+    }
+
+    @Test
+    void consecutiveStepsContinueTheWalkCycle() {
+        // arrange
+        avatar.moveTo(new Pose(new Position(6, 5), Direction.RIGHT));
+        avatar.update(ClientMovement.STEP_SECONDS);
+
+        // act
+        avatar.moveTo(new Pose(new Position(7, 5), Direction.RIGHT));
+
+        // assert
+        assertThat(avatar.stance().walkPhase()).isCloseTo(0.5f, within(0.001f));
     }
 }

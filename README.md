@@ -16,6 +16,7 @@ avanza de a features chicos, cada uno desarrollado con TDD.
 - Personajes dibujados por capas (cuerpo, cabeza, casco y arma) con los sprites de AO, en el
   orden correcto según hacia dónde miran.
 - Mapa en formato Tiled (`.tmx`), con capa de colisiones y punto de aparición.
+- Animación al caminar.
 
 ## Arquitectura
 
@@ -82,7 +83,6 @@ con objetos reales.
 
 ## Próximos pasos
 
-- Animación de caminar.
 - El pueblo con las texturas originales de AO.
 - Oficios (tala y carpintería), NPCs y el primer dungeon.
 
