@@ -93,7 +93,7 @@ public class WorldRenderer implements Disposable {
         batch.begin();
         for (AvatarView avatar : DepthOrder.backToFront(world.players().values())) {
             Vector2 corner = toPixels(avatar.position());
-            characterAssets.mage().draw(batch, avatar.facing(), corner.x, corner.y);
+            characterAssets.mage().draw(batch, avatar.stance(), corner.x, corner.y);
         }
         batch.end();
     }
