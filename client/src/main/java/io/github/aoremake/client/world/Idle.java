@@ -2,7 +2,7 @@ package io.github.aoremake.client.world;
 
 import io.github.aoremake.shared.model.Position;
 
-public class Idle implements Motion {
+public final class Idle implements Motion {
     private final Point position;
 
     public Idle(Position position) {
@@ -10,8 +10,9 @@ public class Idle implements Motion {
     }
 
     @Override
-    public void update(float delta) {
+    public Motion update(float delta) {
         // no se mueve
+        return this;
     }
 
     @Override
@@ -20,7 +21,7 @@ public class Idle implements Motion {
     }
 
     @Override
-    public boolean isFinished() {
-        return true;
+    public float walkProgress() {
+        return 0;
     }
 }

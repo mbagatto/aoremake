@@ -14,18 +14,26 @@ public final class Step implements Motion {
         this.duration = duration;
     }
 
-    public void update(float delta) {
+    @Override
+    public Motion update(float delta) {
         elapsed += delta;
+        return isFinished() ? new Idle(to) : this;
     }
 
+    @Override
     public Point position() {
-        float progress = Math.min(elapsed / duration, 1f);
+        float progress = walkProgress();
         return new Point(
             from.x() + (to.x() - from.x()) * progress,
             from.y() + (to.y() - from.y()) * progress);
     }
 
-    public boolean isFinished() {
+    @Override
+    public float walkProgress() {
+        return Math.min(elapsed / duration, 1f);
+    }
+
+    private boolean isFinished() {
         return elapsed >= duration;
     }
 }

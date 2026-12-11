@@ -31,6 +31,6 @@ public final class Avatar implements AvatarView {
     }
 
     public void update(float delta) {
-        motion.update(delta);
+        motion = motion.update(delta);
     }
 }

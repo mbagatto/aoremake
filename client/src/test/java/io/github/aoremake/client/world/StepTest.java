@@ -25,7 +25,6 @@ class StepTest {
         Point position = step.position();
         assertThat(position.x()).isCloseTo(5.5f, within(0.001f));
         assertThat(position.y()).isCloseTo(5f, within(0.001f));
-        assertThat(step.isFinished()).isFalse();
     }
 
     @Test
@@ -35,7 +34,6 @@ class StepTest {
 
         // assert
         assertThat(step.position()).isEqualTo(new Point(6, 5));
-        assertThat(step.isFinished()).isTrue();
     }
 
     @Test
@@ -45,5 +43,29 @@ class StepTest {
 
         // assert
         assertThat(step.position()).isEqualTo(new Point(6, 5));
+    }
+
+    @Test
+    void reportsHowFarItHasWalked() {
+        // act
+        step.update(DURATION / 2);
+
+        // assert
+        assertThat(step.walkProgress()).isCloseTo(0.5f, within(0.001f));
+    }
+
+    @Test
+    void keepsWalkingWhileTheStepIsNotOver() {
+        assertThat(step.update(DURATION / 2)).isSameAs(step);
+    }
+
+    @Test
+    void becomesIdleOnTheDestinationWhenTheStepIsOver() {
+        // act
+        Motion next = step.update(DURATION);
+
+        // assert
+        assertThat(next.position()).isEqualTo(new Point(6, 5));
+        assertThat(next.walkProgress()).isZero();
     }
 }
