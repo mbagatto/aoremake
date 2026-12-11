@@ -1,17 +1,41 @@
-configure(subprojects) {
-  apply plugin: 'java-library'
-  java.sourceCompatibility = 21
-  java.targetCompatibility = 21
-
-  compileJava {
-    options.incremental = true
-  }
-}
-
 subprojects {
-  version = "$projectVersion"
+  apply plugin: 'java-library'
+
+  version = projectVersion
   ext.appName = 'AOremake'
+
+  java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+  }
+
   repositories {
     mavenCentral()
+  }
+
+  tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+  }
+
+  configurations {
+    mockitoAgent
+  }
+
+  dependencies {
+    testImplementation platform("org.junit:junit-bom:$junitVersion")
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation "org.assertj:assertj-core:$assertjVersion"
+    testImplementation "org.mockito:mockito-core:$mockitoVersion"
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+    // Mockito 5 necesita cargarse como agente de la JVM para mockear clases.
+    mockitoAgent("org.mockito:mockito-core:$mockitoVersion") {
+      transitive = false
+    }
+  }
+
+  test {
+    useJUnitPlatform()
+    jvmArgs += ["-javaagent:${configurations.mockitoAgent.asPath}", '-Xshare:off']
   }
 }
